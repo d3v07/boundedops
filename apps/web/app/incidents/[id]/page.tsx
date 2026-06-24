@@ -168,7 +168,7 @@ export default function IncidentPage() {
                   <StaggerItem>
                     <RunCard
                       title="Baseline"
-                      descriptor="1 agent · no contract"
+                      descriptor="1 agent · same contract · no society"
                       mode="baseline"
                       recommended={rec === "baseline"}
                       disabled={isDisabled}

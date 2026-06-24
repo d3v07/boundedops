@@ -6,16 +6,39 @@
  * AgentSociety variant="hero" autoplays below the headline.
  */
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { TextReveal, MagneticButton } from "@/components/Motion";
 import { IncidentTrace } from "@/components/IncidentTrace";
 import { BlueprintGrid } from "@/components/landing/BlueprintGrid";
+import { listRuns } from "@/lib/api";
 
 const ease = [0.22, 0.7, 0.25, 1] as [number, number, number, number];
 
+// Fallback id keeps the CTA valid before the latest society run resolves.
+const FALLBACK_RUN_ID = "run_c7c64202578b";
+
 export function Hero() {
   const reduced = useReducedMotion();
+  const [societyRunId, setSocietyRunId] = useState(FALLBACK_RUN_ID);
+
+  useEffect(() => {
+    let cancelled = false;
+    listRuns()
+      .then((runs) => {
+        if (cancelled) return;
+        const society = runs.filter((r) => r.mode === "society");
+        const completed = society.filter((r) => r.status === "completed");
+        const pool = completed.length > 0 ? completed : society;
+        const latest = [...pool].sort((a, b) =>
+          (b.completed_at ?? "").localeCompare(a.completed_at ?? ""),
+        )[0];
+        if (latest) setSocietyRunId(latest.id);
+      })
+      .catch(() => null);
+    return () => { cancelled = true; };
+  }, []);
 
   return (
     <section
@@ -60,7 +83,7 @@ export function Hero() {
         >
           <MagneticButton>
             <Link
-              href="/runs/run_c7c64202578b/society"
+              href={`/runs/${societyRunId}/society`}
               className="inline-flex items-center gap-1.5 bg-accent text-white rounded px-5 py-2.5 text-sm font-medium hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-opacity"
             >
               Watch a negotiation <span aria-hidden="true">→</span>

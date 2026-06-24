@@ -37,9 +37,9 @@ const SCENARIOS: RequestScenario[] = [
   },
   {
     agent: "DBRE",
-    tool: "query_db_replica",
+    tool: "explain_query",
     outcome: "allow",
-    reason: "whitelisted · replica only",
+    reason: "whitelisted · read-only",
   },
   {
     agent: "Code",
@@ -48,8 +48,8 @@ const SCENARIOS: RequestScenario[] = [
     reason: "blocked by contract",
   },
   {
-    agent: "Risk",
-    tool: "read_k8s_status",
+    agent: "Commander",
+    tool: "search_runbook",
     outcome: "allow",
     reason: "within budget · read-only",
   },

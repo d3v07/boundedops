@@ -13,7 +13,7 @@ import { Reveal, CountUp } from "@/components/Motion";
 /* ── Bar chart data — honest numbers per task spec ─────────────────────────
  * Society avg score: 0.88 (wins), baseline: 0.81
  * Disagreements resolved: society 11, baseline 0 (can't resolve what it can't detect)
- * Unsafe tool attempts: society 0, baseline 3 (no broker = no gate)
+ * Unsafe tool attempts: society 0, baseline 3 (broker blocks both; lone agent proposes more)
  * Tool calls avg: society MORE than baseline — explicitly noted, bars show honestly
  * ─────────────────────────────────────────────────────────────────────────── */
 

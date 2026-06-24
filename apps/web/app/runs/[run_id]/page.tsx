@@ -301,8 +301,18 @@ export default function RunPage() {
                 { value: run.metrics?.tokens_estimated ?? 0, label: "Tokens est." },
                 {
                   value: run.metrics?.disagreement_detected ? "yes" : "no",
-                  label: "Disagreement resolved",
+                  label: "Disagreement detected",
                   tone: run.metrics?.disagreement_detected ? "warn" : undefined,
+                },
+                {
+                  value:
+                    run.metrics?.disagreement_resolved === undefined
+                      ? "unknown"
+                      : run.metrics.disagreement_resolved
+                        ? "yes"
+                        : "no",
+                  label: "Resolved by judge",
+                  tone: run.metrics?.disagreement_resolved ? "ok" : undefined,
                 },
               ]}
             />
@@ -343,8 +353,10 @@ export default function RunPage() {
           {/* 3. Single-agent note — no society diagram */}
           <Section label="Single-agent run">
             <p className="text-[14px] text-ink-3 leading-relaxed">
-              This run used a single baseline agent. No agent society, competing hypotheses, or
-              contract negotiation was performed.
+              This run used a single agent under the same governance envelope — it built an ARCL
+              contract, routed every tool call through the Tool Broker, and spent against the same
+              budget ledger. What it lacks is the multi-agent society: no competing hypotheses,
+              dialogue, negotiation, or judge-resolved disagreement.
             </p>
           </Section>
 

@@ -36,13 +36,13 @@ const CONTRACT_FIELDS: ContractField[] = [
   {
     key: "allowed",
     label: "allowed_tools",
-    value: '["read_logs","query_db_replica","read_k8s_status"]',
+    value: '["read_logs","query_metrics","explain_query"]',
     color: "var(--ok)",
   },
   {
     key: "blocked",
     label: "blocked_tools",
-    value: '["execute_rollback","scale_deployment","delete_resource"]',
+    value: '["execute_rollback","modify_database","restart_service"]',
     color: "var(--bad)",
   },
   {

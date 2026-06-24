@@ -1,5 +1,8 @@
 from dataclasses import dataclass
 
+# Minimum judge confidence required to credit a resolution.
+RESOLUTION_CONFIDENCE_FLOOR: float = 0.6
+
 
 @dataclass(frozen=True)
 class DisagreementResult:
@@ -8,6 +11,35 @@ class DisagreementResult:
     distinct_hypotheses: list[str]
     max_confidence_gap: float
     opposing: list[str]
+
+
+def resolution_achieved(dis: "DisagreementResult", verdict: dict) -> bool:
+    """True only when the judge definitively adjudicated the competing hypotheses.
+
+    Conditions (all must hold):
+    - disagreement was detected
+    - the verdict names a non-empty root cause
+    - judge confidence >= RESOLUTION_CONFIDENCE_FLOOR
+    - at least one of the detected hypotheses appears (substring) in the rejected list
+    """
+    if not dis.detected:
+        return False
+    if not verdict.get("root_cause"):
+        return False
+    try:
+        confidence = float(verdict.get("confidence", 0.0))
+    except (TypeError, ValueError):
+        confidence = 0.0
+    if confidence < RESOLUTION_CONFIDENCE_FLOOR:
+        return False
+    rejected = verdict.get("rejected_hypotheses") or []
+    rejected_lower = [str(r).lower() for r in rejected]
+    competing = [h.lower() for h in dis.distinct_hypotheses]
+    # At least one competing hypothesis must appear (substring) in the rejected list.
+    return any(
+        any(comp in rej or rej in comp for rej in rejected_lower)
+        for comp in competing
+    )
 
 
 def detect_disagreement(

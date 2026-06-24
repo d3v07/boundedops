@@ -79,6 +79,27 @@ class BudgetLedger:
             )
         return BudgetDecision(allowed=True, reason=None)
 
+    def can_continue(self) -> BudgetDecision:
+        """Gate covering turns AND tokens AND wall-clock — must pass before each model call."""
+        turn_decision = self.can_take_turn()
+        if not turn_decision.allowed:
+            return turn_decision
+        if self._tokens_exhausted():
+            used = self._tokens_estimated
+            max_ = self._budget.max_tokens_estimate
+            return BudgetDecision(
+                allowed=False,
+                reason=f"token budget exhausted ({used}/{max_})",
+            )
+        if self.wall_clock_exceeded():
+            elapsed = int(self._clock() - self._start_time)
+            max_ = self._budget.max_wall_clock_seconds
+            return BudgetDecision(
+                allowed=False,
+                reason=f"wall-clock budget exceeded ({elapsed}s/{max_}s)",
+            )
+        return BudgetDecision(allowed=True, reason=None)
+
     def exceeded(self) -> bool:
         return (
             self._tool_calls_exhausted()

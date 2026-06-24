@@ -9,7 +9,7 @@ from boundedops.config import get_logger
 from boundedops.contracts.enforcer import ContractEnforcer, action_requires_approval
 from boundedops.contracts.parser import contract_to_json
 from boundedops.orchestrator.budget_ledger import BudgetLedger
-from boundedops.orchestrator.disagreement import detect_disagreement
+from boundedops.orchestrator.disagreement import detect_disagreement, resolution_achieved
 from boundedops.orchestrator.state import (
     RunResult,
     RunSink,
@@ -112,7 +112,7 @@ class SocietyRunner:
             sink,
             ledger,
             disagreement_detected=dis.detected,
-            disagreement_resolved=dis.detected,
+            disagreement_resolved=resolution_achieved(dis, verdict),
             requires_human_approval=verdict["requires_human_approval"],
             evidence_count=len(sink.evidence),
         )

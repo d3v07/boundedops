@@ -92,7 +92,7 @@ class Agent:
         final: dict | None = None
 
         for _ in range(max_turns):
-            if not deps.ledger.can_take_turn().allowed:
+            if not deps.ledger.can_continue().allowed:
                 break
             deps.ledger.record_turn()
             turns += 1

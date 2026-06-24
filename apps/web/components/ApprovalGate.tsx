@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useReducedMotion, motion, AnimatePresence } from "framer-motion";
 import { createApproval } from "@/lib/api";
 import type { RunApproval } from "@/types";
@@ -154,10 +154,24 @@ interface PendingViewProps {
 
 function PendingView({ runId, onDecision, reducedMotion, onDecided }: PendingViewProps) {
   const [reason, setReason] = useState("");
+  const [operatorName, setOperatorName] = useState("");
+  const [operatorKey, setOperatorKey] = useState("");
   const [pending, setPending] = useState<"approved" | "rejected" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Hydrate persisted identity after mount (localStorage is unavailable in SSR).
+  useEffect(() => {
+    setOperatorName(window.localStorage.getItem("bo_operator_name") || "");
+    setOperatorKey(window.localStorage.getItem("bo_operator_key") || "");
+  }, []);
+
   async function submit(decision: "approved" | "rejected") {
+    const name = operatorName.trim();
+    if (!name) return;
+    window.localStorage.setItem("bo_operator_name", name);
+    if (operatorKey.trim()) {
+      window.localStorage.setItem("bo_operator_key", operatorKey.trim());
+    }
     setPending(decision);
     setError(null);
     try {
@@ -173,8 +187,11 @@ function PendingView({ runId, onDecision, reducedMotion, onDecided }: PendingVie
     }
   }
 
+  const nameMissing = operatorName.trim() === "";
   const disabled = pending !== null;
   const labelId = `approval-reason-label-${runId}`;
+  const nameLabelId = `approval-name-label-${runId}`;
+  const keyLabelId = `approval-key-label-${runId}`;
   const errorId = `approval-error-${runId}`;
 
   return (
@@ -200,6 +217,63 @@ function PendingView({ runId, onDecision, reducedMotion, onDecided }: PendingVie
       </div>
 
       <hr className="border-warn/20" />
+
+      {/* Operator identity — recorded on the approval */}
+      <div className="space-y-1.5">
+        <label
+          id={nameLabelId}
+          htmlFor={`approval-name-${runId}`}
+          className="label text-ink-3"
+        >
+          Your name (required)
+        </label>
+        <input
+          id={`approval-name-${runId}`}
+          type="text"
+          aria-labelledby={nameLabelId}
+          aria-required="true"
+          value={operatorName}
+          onChange={(e) => setOperatorName(e.target.value)}
+          disabled={disabled}
+          placeholder="e.g. alice"
+          className={[
+            "w-full rounded border bg-bg px-3 py-2",
+            "font-mono text-[13px] text-ink leading-relaxed",
+            "placeholder:text-ink-4",
+            "border-line focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20",
+            "disabled:opacity-50 disabled:cursor-not-allowed",
+            "transition-colors duration-150",
+          ].join(" ")}
+        />
+      </div>
+
+      {/* Operator key — optional, only needed when the API enforces one */}
+      <div className="space-y-1.5">
+        <label
+          id={keyLabelId}
+          htmlFor={`approval-key-${runId}`}
+          className="label text-ink-3"
+        >
+          Operator key (optional)
+        </label>
+        <input
+          id={`approval-key-${runId}`}
+          type="password"
+          aria-labelledby={keyLabelId}
+          value={operatorKey}
+          onChange={(e) => setOperatorKey(e.target.value)}
+          disabled={disabled}
+          placeholder="Only if the API requires one"
+          className={[
+            "w-full rounded border bg-bg px-3 py-2",
+            "font-mono text-[13px] text-ink leading-relaxed",
+            "placeholder:text-ink-4",
+            "border-line focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20",
+            "disabled:opacity-50 disabled:cursor-not-allowed",
+            "transition-colors duration-150",
+          ].join(" ")}
+        />
+      </div>
 
       {/* Reason textarea */}
       <div className="space-y-1.5">
@@ -252,7 +326,7 @@ function PendingView({ runId, onDecision, reducedMotion, onDecided }: PendingVie
         <button
           type="button"
           onClick={() => submit("approved")}
-          disabled={disabled}
+          disabled={disabled || nameMissing}
           aria-busy={pending === "approved"}
           className={[
             "inline-flex items-center gap-1.5 rounded px-4 py-2",
@@ -274,7 +348,7 @@ function PendingView({ runId, onDecision, reducedMotion, onDecided }: PendingVie
         <button
           type="button"
           onClick={() => submit("rejected")}
-          disabled={disabled}
+          disabled={disabled || nameMissing}
           aria-busy={pending === "rejected"}
           className={[
             "inline-flex items-center gap-1.5 rounded px-4 py-2",
@@ -293,6 +367,12 @@ function PendingView({ runId, onDecision, reducedMotion, onDecided }: PendingVie
           {pending === "rejected" ? "Rejecting…" : "Reject"}
         </button>
       </div>
+
+      {nameMissing && (
+        <p className="text-[12px] text-ink-3 leading-snug">
+          Enter your name to record who decided.
+        </p>
+      )}
     </motion.div>
   );
 }

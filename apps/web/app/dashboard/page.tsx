@@ -97,8 +97,13 @@ function QueueRow({ inc }: QueueRowProps) {
         className="group flex items-center gap-4 px-5 py-3.5 hover:bg-subtle transition-colors border-b border-line last:border-b-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
       >
         <StatusBadge variant="severity" severity={inc.severity} />
-        <span className="flex-1 min-w-0 text-[14px] font-medium text-ink group-hover:text-ink transition-colors truncate">
-          {inc.title}
+        <span className="flex-1 min-w-0">
+          <span className="block text-[14px] font-medium text-ink group-hover:text-ink transition-colors sm:truncate">
+            {inc.title}
+          </span>
+          <span className="block sm:hidden mt-0.5 font-mono text-[11px] text-ink-3">
+            {inc.service}
+          </span>
         </span>
         <span className="hidden sm:block shrink-0 font-mono text-[11px] text-ink-3">
           {inc.service}
@@ -126,8 +131,13 @@ function ResolvedRow({ inc, runId }: ResolvedRowProps) {
         className="group flex items-center gap-4 px-5 py-3.5 hover:bg-subtle transition-colors border-b border-line last:border-b-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
       >
         <StatusBadge variant="severity" severity={inc.severity} />
-        <span className="flex-1 min-w-0 text-[14px] font-medium text-ink-2 group-hover:text-ink transition-colors truncate">
-          {inc.title}
+        <span className="flex-1 min-w-0">
+          <span className="block text-[14px] font-medium text-ink-2 group-hover:text-ink transition-colors sm:truncate">
+            {inc.title}
+          </span>
+          <span className="block sm:hidden mt-0.5 font-mono text-[11px] text-ink-3">
+            {inc.service}
+          </span>
         </span>
         <span className="hidden sm:block shrink-0 font-mono text-[11px] text-ink-3">
           {inc.service}

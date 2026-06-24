@@ -18,15 +18,29 @@ const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const { headers: initHeaders, ...rest } = init ?? {};
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...init,
+    headers: { "Content-Type": "application/json", ...initHeaders },
+    ...rest,
   });
   if (!res.ok) {
     const text = await res.text().catch(() => res.statusText);
     throw new Error(`API ${res.status}: ${text}`);
   }
   return res.json() as Promise<T>;
+}
+
+// Operator identity for write actions. Reads localStorage when available
+// (omitted during SSR). The key header is only sent when set, so local dev
+// with no BOUNDEDOPS_OPERATOR_KEY keeps working.
+function operatorHeaders(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  const headers: Record<string, string> = {
+    "X-Operator": window.localStorage.getItem("bo_operator_name") || "operator",
+  };
+  const key = window.localStorage.getItem("bo_operator_key");
+  if (key) headers["X-Operator-Key"] = key;
+  return headers;
 }
 
 export function getIncidents(): Promise<IncidentSummary[]> {
@@ -43,6 +57,7 @@ export function createRun(body: {
 }): Promise<RunCreated> {
   return apiFetch<RunCreated>("/api/runs", {
     method: "POST",
+    headers: operatorHeaders(),
     body: JSON.stringify(body),
   });
 }
@@ -61,6 +76,7 @@ export function createApproval(
 ): Promise<RunApproval> {
   return apiFetch<RunApproval>(`/api/runs/${runId}/approval`, {
     method: "POST",
+    headers: operatorHeaders(),
     body: JSON.stringify(body),
   });
 }
@@ -71,6 +87,7 @@ export function createRollout(
 ): Promise<RunRollout> {
   return apiFetch<RunRollout>(`/api/runs/${runId}/rollout`, {
     method: "POST",
+    headers: operatorHeaders(),
     body: JSON.stringify(body),
   });
 }
@@ -97,6 +114,7 @@ export function runEval(body?: {
 }): Promise<EvalRunResponse> {
   return apiFetch<EvalRunResponse>("/api/evals/run", {
     method: "POST",
+    headers: operatorHeaders(),
     body: JSON.stringify(body ?? {}),
   });
 }
