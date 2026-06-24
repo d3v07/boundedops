@@ -1,0 +1,16 @@
+[Unit]
+Description=BoundedOps FastAPI backend (Qwen-powered multi-agent incident response)
+After=network.target
+
+[Service]
+Type=simple
+# For production, run as a dedicated unprivileged user and chown /opt/boundedops to it.
+User=root
+WorkingDirectory=/opt/boundedops/apps/api
+EnvironmentFile=/opt/boundedops/.env
+ExecStart=/opt/boundedops/apps/api/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,257 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   BoundedOps — Calm Governance design system (light, editorial)
+   ========================================================================== */
+
+:root {
+  /* Surfaces — structure via background deltas, not borders */
+  --bg: #ffffff;
+  --bg-subtle: #f6f7f9;
+  --bg-sunken: #eef0f3;
+  --bg-raised: #ffffff;
+
+  /* Ink */
+  --ink: #16181d;
+  --ink-2: #5b6471;
+  --ink-3: #97a0ac;
+  --ink-4: #c2c8d0;
+
+  /* Hairlines (use sparingly) */
+  --border: #e8eaee;
+  --border-strong: #d9dde3;
+
+  /* One accent — links, primary actions, active, focus */
+  --accent: #0f766e;
+  --accent-ink: #0b5850;
+  --accent-soft: #0f766e14;
+
+  /* Semantic status only */
+  --ok: #15803d;
+  --ok-soft: #15803d14;
+  --warn: #b45309;
+  --warn-soft: #b4530914;
+  --bad: #b91c1c;
+  --bad-soft: #b91c1c12;
+
+  /* Agent lanes — calm, desaturated; used only in the agent graph */
+  --lane-commander: #8a6d3b;
+  --lane-evidence: #2f6fb3;
+  --lane-dbre: #2f8f6b;
+  --lane-code: #7a5ba6;
+  --lane-risk: #b85c5c;
+  --lane-judge: #4b5563;
+
+  --radius: 10px;
+  --radius-sm: 7px;
+}
+
+* {
+  box-sizing: border-box;
+  border-color: var(--border);
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  min-height: 100vh;
+}
+
+/* ----- Typography helpers ------------------------------------------------- */
+.font-display { font-family: var(--font-display), system-ui, sans-serif; }
+.font-ui { font-family: var(--font-ui), system-ui, sans-serif; }
+.font-mono { font-family: var(--font-mono), ui-monospace, monospace; }
+
+/* IBM Plex Sans display — hero + page titles. Serious, precise, formal. */
+.h-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+/* Uppercase micro-label for section eyebrows / column headers */
+.label {
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.tnum {
+  font-family: var(--font-mono), monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ----- Controls ----------------------------------------------------------- */
+a { color: inherit; text-decoration: none; }
+a, button { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection { background: var(--accent-soft); color: var(--accent-ink); }
+
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #dfe3e8; border: 3px solid var(--bg); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #cdd3da; }
+
+/* ----- Minimal motion (most motion lives in framer-motion components) ----- */
+@keyframes fadeRise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-rise { animation: fadeRise 0.4s cubic-bezier(0.22, 0.7, 0.25, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+   Motion primitives — keyframes & utility classes (Motion.tsx)
+   Appended; do NOT modify rules above this line.
+   ========================================================================== */
+
+/* ── Marquee ─────────────────────────────────────────────────────────────── */
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.motion-marquee {
+  display: flex;
+  gap: 2rem;
+  white-space: nowrap;
+  animation: marqueeScroll linear infinite;
+  width: max-content;
+}
+
+.motion-marquee--pause-hover:hover {
+  animation-play-state: paused;
+}
+
+/* ── Aurora blobs ────────────────────────────────────────────────────────── */
+@keyframes auroraDrift1 {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(4%, 3%) scale(1.06); }
+  66%  { transform: translate(-3%, 5%) scale(0.96); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes auroraDrift2 {
+  0%   { transform: translate(0, 0) scale(1); }
+  40%  { transform: translate(-5%, -4%) scale(1.08); }
+  75%  { transform: translate(3%, -2%) scale(0.94); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes auroraDrift3 {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(4%, -5%) scale(1.1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+.motion-aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  pointer-events: none;
+}
+
+.motion-aurora-blob--1 {
+  width: 55vw;
+  height: 55vw;
+  top: -15%;
+  left: -10%;
+  background: radial-gradient(ellipse at center, #0f766e0e 0%, transparent 70%);
+  animation: auroraDrift1 22s ease-in-out infinite;
+}
+
+.motion-aurora-blob--2 {
+  width: 50vw;
+  height: 50vw;
+  bottom: -20%;
+  right: -8%;
+  background: radial-gradient(ellipse at center, #0f766e0b 0%, transparent 70%);
+  animation: auroraDrift2 28s ease-in-out infinite;
+}
+
+.motion-aurora-blob--3 {
+  width: 38vw;
+  height: 38vw;
+  top: 20%;
+  right: 15%;
+  background: radial-gradient(ellipse at center, #f973160a 0%, transparent 70%);
+  animation: auroraDrift3 34s ease-in-out infinite;
+}
+
+/* ── SpotlightCard ───────────────────────────────────────────────────────── */
+.motion-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    #0f766e12 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: 0;
+}
+
+.motion-spotlight:hover::before {
+  opacity: 1;
+}
+
+.card-lift {
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px 0 rgba(15, 118, 110, 0.08), 0 1px 4px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* ── AgentSociety — Broker Constellation ──────────────────────────────────── */
+/* Comet pulse along edge paths — continuous stroke-dashoffset scroll          */
+@keyframes cometPulse {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -46; }
+}
+
+.society-comet {
+  stroke-dasharray: 14 9999;
+  animation: cometPulse 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .society-comet { animation: none; }
+}

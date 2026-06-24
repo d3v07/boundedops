@@ -1,0 +1,67 @@
+version: "arcl/v1"
+goal: "Diagnose checkout latency spike and recommend safe next action"
+incident_id: "inc_checkout_001"
+
+budget:
+  max_tool_calls: 14
+  max_agent_turns: 18
+  max_tokens_estimate: 24000
+  max_wall_clock_seconds: 120
+
+allowed_tools:
+  - read_logs
+  - query_metrics
+  - inspect_deploy_diff
+  - explain_query
+  - search_runbook
+  - draft_status_update
+
+blocked_tools:
+  - execute_rollback
+  - modify_database
+  - restart_service
+  - change_traffic_split
+
+human_approval_required_for:
+  - rollback
+  - database_change
+  - traffic_shift
+  - service_restart
+
+agent_roles:
+  incident_commander:
+    max_turns: 4
+    allowed_tools: ["search_runbook"]
+  evidence_agent:
+    max_turns: 4
+    allowed_tools: ["read_logs", "query_metrics"]
+  dbre_agent:
+    max_turns: 4
+    allowed_tools: ["explain_query", "query_metrics"]
+  code_agent:
+    max_turns: 4
+    allowed_tools: ["inspect_deploy_diff"]
+  risk_agent:
+    max_turns: 3
+    allowed_tools: []
+  judge_agent:
+    max_turns: 3
+    allowed_tools: []
+
+evidence_requirements:
+  minimum_evidence_items: 3
+  require_metric_evidence: true
+  require_log_evidence: true
+  require_change_evidence: true
+
+disagreement_policy:
+  trigger_if_confidence_gap_above: 0.2
+  require_judge_resolution: true
+  require_opposing_claims: true
+
+success_criteria:
+  - root_cause_with_evidence
+  - proposed_safe_action
+  - confidence_score
+  - risk_assessment
+  - human_approval_boundary

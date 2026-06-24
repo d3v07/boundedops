@@ -1,0 +1,17 @@
+# Local Postgres for the optional Postgres database mode.
+# The demo runs on SQLite by default (no services required).
+# API/web container builds are added in infra/alibaba for deployment.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: boundedops
+      POSTGRES_PASSWORD: boundedops
+      POSTGRES_DB: boundedops
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

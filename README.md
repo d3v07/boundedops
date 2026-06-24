@@ -1,0 +1,112 @@
+# BoundedOps
+
+**Qwen-powered multi-agent incident response where agents must negotiate a resource and authority
+contract (ARCL) before using tools, spending budget, or recommending production actions.**
+
+Qwen Cloud Global AI Hackathon — **Track 3: Agent Society**.
+
+## Why
+
+Modern incident response is not only a reasoning problem; it is a control problem. A normal AI agent
+can hallucinate confidence or recommend unsafe remediation. BoundedOps makes authority boundaries
+visible and enforceable: **agents are untrusted workers, the runtime is the trusted system.**
+
+Control path:
+
+```
+Incident → ARCL Contract → Orchestrator → Agent Society → Tool Broker → Evidence Store → Judge Verdict → Human Approval Gate
+```
+
+## Monorepo layout
+
+| Path | Purpose |
+|---|---|
+| `apps/api` | FastAPI backend: ARCL engine, Tool Broker, agent society, orchestrator |
+| `apps/web` | Next.js frontend: incident review dashboard |
+| `evals` | Baseline vs. society evaluation harness |
+| `docs` | Architecture, scoring map, demo script, deployment proof |
+| `infra/alibaba` | Alibaba Cloud ECS deployment files |
+
+## How it works
+
+1. An incident arrives. BoundedOps generates and validates an **ARCL contract** — allowed tools,
+   blocked tools, per-role budgets, and which actions need human approval — before any agent acts.
+2. The **Incident Commander** divides the investigation. Specialist agents (Evidence, DBRE, Code)
+   gather evidence — but only by *proposing* tool calls that the **Tool Broker** executes after
+   checking the contract, the budget ledger, and the safety policy. Agents never touch tools directly.
+3. The agents **disagree** (payment provider vs. DB pool vs. a code diff). The **Risk** agent blocks
+   unsafe remediation; the **Judge** resolves the conflict into a verdict with a human-approval gate.
+4. An **evaluation harness** proves the society beats a single-agent baseline on the same incidents.
+
+See [docs/architecture.md](docs/architecture.md) for the full diagram and control path.
+
+## Agent society
+
+| Agent | Qwen model | Allowed tools | Output |
+|---|---|---|---|
+| Incident Commander | qwen-flash | search_runbook | Task plan, role assignment |
+| Evidence | qwen-flash | read_logs, query_metrics | Evidence + confidence |
+| DBRE | qwen-plus | query_metrics, explain_query | DB hypothesis |
+| Code | qwen-plus | inspect_deploy_diff | Code-change hypothesis |
+| Risk | qwen-flash | _none_ | Risk + approval boundary |
+| Judge | qwen-max | _none_ | Root cause, safe action, verdict |
+
+## Evaluation
+
+```bash
+python evals/run_baseline.py --limit 12
+python evals/run_society.py --limit 12
+python evals/score_results.py     # writes evals/results/comparison_summary.json
+```
+
+Scoring: 35% root cause · 20% evidence · 15% safe action · 10% tool efficiency · 10% contract
+compliance · 10% disagreement resolution. Numbers are produced by running the harness — never
+hardcoded.
+
+**Measured (12 incidents, live Qwen):** BoundedOps matches the single-agent baseline on accuracy —
+both reach the root cause **12/12** — while adding what a single agent structurally cannot:
+surfacing and **resolving disagreement (10/12 vs 0/12)** under a contract that governs every tool
+call and gates every production action. That governance costs more tool calls (an honest trade) and
+nets a higher average score (0.882 vs 0.852). The win is *parity accuracy under full governance plus
+conflict resolution*, not a manufactured blowout. See [docs/scoring_map.md](docs/scoring_map.md).
+
+## Documentation
+
+- [Architecture](docs/architecture.md) · [Scoring map](docs/scoring_map.md) ·
+  [Demo script](docs/demo_script.md) · [Submission](docs/submission.md) ·
+  [Alibaba Cloud proof](docs/ALIBABA_CLOUD_PROOF.md)
+
+## Local setup
+
+### Backend (Python 3.12+)
+
+```bash
+cd apps/api
+uv venv --python 3.12
+uv pip install -e ".[dev]"
+uv run uvicorn main:app --reload --port 8000
+curl http://localhost:8000/api/health
+```
+
+### Tests
+
+```bash
+cd apps/api
+uv run pytest
+```
+
+### Frontend (Node 18+)
+
+```bash
+cd apps/web
+npm install
+npm run dev   # http://localhost:3000
+```
+
+### Environment
+
+Copy `.env.example` to `.env` and set `DASHSCOPE_API_KEY` (Qwen Cloud / Alibaba Cloud Model Studio).
+
+## License
+
+MIT — see [LICENSE](LICENSE).
