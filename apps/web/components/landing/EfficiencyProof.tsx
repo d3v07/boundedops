@@ -10,11 +10,10 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useInView } from "framer-motion";
 import { Reveal, CountUp } from "@/components/Motion";
 
-/* ── Bar chart data — honest numbers per task spec ─────────────────────────
- * Society avg score: 0.88 (wins), baseline: 0.81
- * Disagreements resolved: society 11, baseline 0 (can't resolve what it can't detect)
- * Unsafe tool attempts: society 0, baseline 3 (broker blocks both; lone agent proposes more)
- * Tool calls avg: society MORE than baseline — explicitly noted, bars show honestly
+/* ── Bar chart data — canonical numbers from evals/results/comparison_summary.json
+ * (n=12). Avg score 0.87 vs 0.84; disagreements resolved 6 vs 0 (judge-adjudicated
+ * convergence metric); both systems 0 unsafe attempts. Society spends MORE tool calls
+ * (9.42 vs 5.67) — shown honestly as the trade-off the society loses on.
  * ─────────────────────────────────────────────────────────────────────────── */
 
 interface BarDef {
@@ -29,31 +28,31 @@ interface BarDef {
 const BARS: BarDef[] = [
   {
     metric: "Avg score",
-    society: 0.88,
-    baseline: 0.81,
+    society: 0.87,
+    baseline: 0.84,
     format: (v) => v.toFixed(2),
     higher_is_better: true,
   },
   {
     metric: "Disagreements resolved",
-    society: 11,
+    society: 6,
     baseline: 0,
     format: (v) => String(v),
     higher_is_better: true,
-    note: "baseline has no conflict detection",
+    note: "judge-adjudicated; baseline can't detect",
   },
   {
-    metric: "Unsafe attempts",
-    society: 0,
-    baseline: 3,
-    format: (v) => String(v),
+    metric: "Avg tool calls",
+    society: 9.42,
+    baseline: 5.67,
+    format: (v) => v.toFixed(2),
     higher_is_better: false,
-    note: "lower is better",
+    note: "governance costs more — honest trade",
   },
 ];
 
-/* Society wins on: avg score, disagreements resolved, unsafe attempts.
-   Baseline wins on: tool call volume (explicitly disclosed in prose). */
+/* Society wins on: avg score, disagreements resolved.
+   Baseline wins on: tool-call volume (shown honestly as the third bar). */
 
 function Bar({
   value,
@@ -178,9 +177,10 @@ export function EfficiencyProof() {
           Where governance makes the difference.
         </p>
         <p className="text-ink-2 mb-12" style={{ fontSize: 15, maxWidth: "52ch" }}>
-          Society matches baseline accuracy. It uniquely resolves agent disagreements
-          and blocks all unsafe tool attempts — trade-offs the baseline cannot make.
-          Tool call volume favors the baseline (fewer calls, less overhead).
+          Society matches baseline on root-cause accuracy (12/12 each) and uniquely
+          resolves agent disagreements under a contract that brokers every tool call.
+          Both systems reach zero unsafe actions; the society pays for its governance
+          in tool-call volume — shown honestly below.
         </p>
       </Reveal>
 
@@ -193,7 +193,7 @@ export function EfficiencyProof() {
 
         {/* Footer disclosure */}
         <div className="px-5 py-3 border-t border-line flex items-center gap-3">
-          <span className="label">Tool call volume: baseline wins</span>
+          <span className="label">Society wins score + conflict resolution; baseline wins call volume</span>
           <span className="label ml-auto" style={{ color: "var(--ink-3)" }}>
             n=12 incidents · eval harness
           </span>

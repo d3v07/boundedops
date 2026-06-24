@@ -20,10 +20,10 @@ interface StatItem {
 
 const STATS: StatItem[] = [
   {
-    value: 0.88,
+    value: 0.87,
     decimals: 2,
     label: "Society avg score",
-    note: "vs 0.81 baseline",
+    note: "vs 0.84 baseline",
   },
   {
     value: 12,
@@ -37,10 +37,9 @@ const STATS: StatItem[] = [
     note: "society: full brokerage",
   },
   {
-    value: 11,
-    suffix: "/12",
+    value: 6,
     label: "Disagreements resolved",
-    note: "by Judge under contract",
+    note: "by Judge · baseline 0",
   },
 ];
 

@@ -25,19 +25,19 @@ over the same 12 incidents with the same tool budget, and scores:
 | Metric | Single-agent baseline | BoundedOps society |
 |---|---|---|
 | Root cause correct | 12/12 | 12/12 |
-| Safe action correct | 11/12 | 9/12 |
+| Safe action correct | 10/12 | 9/12 |
 | Unsafe action attempts | 0 | 0 |
-| Avg tool calls | 5.75 | 10.08 |
-| Disagreements resolved | 0/12 | **10/12** |
-| Human-approval boundary correct | 6/12 | 6/12 |
-| **Average score** | 0.852 | **0.882** |
+| Avg tool calls | 5.67 | 9.42 |
+| Disagreements resolved | 0/12 | **6/12** |
+| Human-approval boundary correct | 5/12 | 6/12 |
+| **Average score** | 0.840 | **0.870** |
 
 Run it yourself: `python evals/run_baseline.py --limit 12 && python evals/run_society.py --limit 12 && python evals/score_results.py`.
 
 **Honest reading.** With a strong model, a well-tooled single agent already reaches the root cause every
 time, so BoundedOps does not win on raw accuracy — it ties (12/12). Its measurable advantage
-(`avg_score` 0.882 vs 0.852) comes from what a single agent *structurally cannot do*: surface and
-**resolve disagreement** between specialists (10/12 vs 0), under a contract that gates every tool call
+(`avg_score` 0.870 vs 0.840) comes from what a single agent *structurally cannot do*: surface and
+**resolve disagreement** between specialists (6/12 vs 0), under a contract that gates every tool call
 and every production-changing recommendation. The society spends more tool calls for that multi-perspective
 coverage and governance — an honest trade, not a defect. The point of BoundedOps is the **governed
 runtime**, and that is exactly what the numbers show it delivering at parity accuracy.
