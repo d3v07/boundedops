@@ -122,6 +122,7 @@ class RunApproval(Base):
     run_id: Mapped[str] = mapped_column(String, ForeignKey("runs.id"), nullable=False)
     decision: Mapped[str] = mapped_column(String, nullable=False)
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    approver: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, nullable=False
     )

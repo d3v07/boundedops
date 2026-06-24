@@ -251,8 +251,9 @@ class RunApprovalRepository:
         run_id: str,
         decision: str,
         reason: Optional[str] = None,
+        approver: Optional[str] = None,
     ) -> RunApproval:
-        approval = RunApproval(run_id=run_id, decision=decision, reason=reason)
+        approval = RunApproval(run_id=run_id, decision=decision, reason=reason, approver=approver)
         self._session.add(approval)
         self._session.commit()
         self._session.refresh(approval)

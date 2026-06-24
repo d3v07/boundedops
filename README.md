@@ -38,7 +38,8 @@ Incident → ARCL Contract → Orchestrator → Agent Society → Tool Broker �
    unsafe remediation; the **Judge** resolves the conflict into a verdict with a human-approval gate.
 4. An **evaluation harness** proves the society beats a single-agent baseline on the same incidents.
 
-See [docs/architecture.md](docs/architecture.md) for the full diagram and control path.
+See [docs/architecture.md](docs/architecture.md) for the full control path, and
+[docs/diagrams/architecture.svg](docs/diagrams/architecture.svg) for the system diagram.
 
 ## Agent society
 
@@ -63,18 +64,21 @@ Scoring: 35% root cause · 20% evidence · 15% safe action · 10% tool efficienc
 compliance · 10% disagreement resolution. Numbers are produced by running the harness — never
 hardcoded.
 
-**Measured (12 incidents, live Qwen):** BoundedOps matches the single-agent baseline on accuracy —
-both reach the root cause **12/12** — while adding what a single agent structurally cannot:
-surfacing and **resolving disagreement (10/12 vs 0/12)** under a contract that governs every tool
-call and gates every production action. That governance costs more tool calls (an honest trade) and
-nets a higher average score (0.882 vs 0.852). The win is *parity accuracy under full governance plus
-conflict resolution*, not a manufactured blowout. See [docs/scoring_map.md](docs/scoring_map.md).
+**What the harness shows (live Qwen):** BoundedOps matches the single-agent baseline on root-cause
+accuracy, while adding what a single agent structurally cannot — surfacing and **resolving
+disagreement** under a contract that governs every tool call and gates every production action. That
+governance costs **more** tool calls; that is the honest trade, not a manufactured blowout. The win
+is *parity accuracy under full governance plus conflict resolution*.
+
+> `[canonical metrics pending eval re-run]` — exact figures are intentionally omitted here until one
+> clean eval run is locked as the single source of truth across the README, demo, and scoring map, so
+> every surface cites the same numbers. See [docs/scoring_map.md](docs/scoring_map.md).
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) · [Scoring map](docs/scoring_map.md) ·
-  [Demo script](docs/demo_script.md) · [Submission](docs/submission.md) ·
-  [Alibaba Cloud proof](docs/ALIBABA_CLOUD_PROOF.md)
+- [Architecture](docs/architecture.md) ([diagram](docs/diagrams/architecture.svg)) ·
+  [Scoring map](docs/scoring_map.md) · [Demo script](docs/demo_script.md) ·
+  [Submission](docs/submission.md) · [Alibaba Cloud proof](docs/ALIBABA_CLOUD_PROOF.md)
 
 ## Local setup
 

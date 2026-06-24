@@ -12,6 +12,10 @@ Incident → ARCL Contract → Orchestrator → Agent Society → Tool Broker �
 
 ## System diagram
 
+A hand-authored, white-background version of the diagram below lives at
+[diagrams/architecture.svg](diagrams/architecture.svg) — it foregrounds the Tool Broker as the single
+choke point and shows the baseline + evaluation as a parallel lane.
+
 ```mermaid
 flowchart TD
     UI[Browser / Demo UI] --> WEB[Next.js Frontend]

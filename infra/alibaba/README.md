@@ -16,13 +16,13 @@ so the Alibaba Cloud dependency is both the **host** and the **model provider**.
 SSH in, then:
 
 ```bash
-export REPO_URL="https://github.com/<your-org>/boundedops.git"
-curl -fsSL "$REPO_URL/raw/main/infra/alibaba/deploy_ecs.sh" -o deploy_ecs.sh   # or git clone first
-bash deploy_ecs.sh
+# REPO_URL defaults to https://github.com/d3v07/boundedops.git — only export it to override (e.g. a fork).
+git clone https://github.com/d3v07/boundedops.git /tmp/boundedops && bash /tmp/boundedops/infra/alibaba/deploy_ecs.sh
 ```
 
-The script installs Python 3.12, nginx, clones the repo to `/opt/boundedops`, creates a virtualenv,
-installs the backend, registers the systemd service, and configures the nginx reverse proxy.
+The script installs Python 3.12 and nginx, clones the repo to `/opt/boundedops`, creates a
+virtualenv, installs the backend, creates the unprivileged `boundedops` service user and hands it
+ownership of `/opt/boundedops`, registers the systemd service, and configures the nginx reverse proxy.
 
 ## 3. Configure Qwen Cloud
 
@@ -38,7 +38,7 @@ sudo systemctl restart boundedops-api
 
 ```bash
 curl http://localhost/api/health
-curl http://<your-ecs-public-ip>/api/health
+curl http://[ECS_PUBLIC_IP]/api/health
 ```
 
 Expected: `{"status":"ok","service":"boundedops"}`.
@@ -53,6 +53,11 @@ sudo systemctl restart boundedops-api     # restart after config change
 
 ## Hardening notes (beyond the hackathon demo)
 
-- Run the service as a dedicated unprivileged user (edit `User=` in the unit file and chown `/opt/boundedops`).
-- Terminate TLS with a certificate (Alibaba Cloud SSL / certbot) and redirect 80→443.
-- Switch `DATABASE_URL` to a managed Postgres (ApsaraDB) for durability; `docker-compose.yml` provides a local Postgres for testing.
+- The service already runs as the dedicated unprivileged `boundedops` user (created by the deploy
+  script). For a manual install: `sudo useradd -r -s /usr/sbin/nologin boundedops` then
+  `sudo chown -R boundedops:boundedops /opt/boundedops` before `systemctl enable`.
+- Terminate TLS with a certificate (certbot / Alibaba Cloud SSL) and redirect 80→443, then enable
+  HSTS. The exact certbot steps and security headers are documented inline in
+  [`nginx.conf`](nginx.conf).
+- Switch `DATABASE_URL` to a managed Postgres (ApsaraDB) for durability; `docker-compose.yml`
+  provides a local Postgres for testing.

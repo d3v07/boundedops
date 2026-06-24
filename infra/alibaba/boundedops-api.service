@@ -4,8 +4,12 @@ After=network.target
 
 [Service]
 Type=simple
-# For production, run as a dedicated unprivileged user and chown /opt/boundedops to it.
-User=root
+# Runs as a dedicated unprivileged user. Create it once before enabling the unit:
+#   sudo useradd -r -s /usr/sbin/nologin boundedops
+#   sudo chown -R boundedops:boundedops /opt/boundedops
+# (the chown is required so the service can read /opt/boundedops/.env and write the Evidence Store DB).
+User=boundedops
+Group=boundedops
 WorkingDirectory=/opt/boundedops/apps/api
 EnvironmentFile=/opt/boundedops/.env
 ExecStart=/opt/boundedops/apps/api/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000

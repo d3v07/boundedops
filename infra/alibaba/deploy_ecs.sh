@@ -3,13 +3,13 @@
 # BoundedOps backend deployment for Alibaba Cloud ECS.
 # Tested on Alibaba Cloud Linux 3 / Ubuntu 22.04. Run as a sudo-capable user.
 #
-#   export REPO_URL="https://github.com/<your-org>/boundedops.git"
+#   export REPO_URL="https://github.com/d3v07/boundedops.git"   # override the default if forked
 #   bash infra/alibaba/deploy_ecs.sh
 #
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-/opt/boundedops}"
-REPO_URL="${REPO_URL:-https://github.com/your-org/boundedops.git}"
+REPO_URL="${REPO_URL:-https://github.com/d3v07/boundedops.git}"
 PY="${PY:-python3.12}"
 
 echo ">> Installing system packages"
@@ -40,6 +40,10 @@ if [ ! -f "${APP_DIR}/.env" ]; then
   cp "${APP_DIR}/.env.example" "${APP_DIR}/.env"
   echo "   !! Edit ${APP_DIR}/.env and set DASHSCOPE_API_KEY before the first real run."
 fi
+
+echo ">> Creating the unprivileged service user and granting it the app dir"
+id -u boundedops >/dev/null 2>&1 || sudo useradd -r -s /usr/sbin/nologin boundedops
+sudo chown -R boundedops:boundedops "${APP_DIR}"
 
 echo ">> Installing systemd service"
 sudo cp "${APP_DIR}/infra/alibaba/boundedops-api.service" /etc/systemd/system/boundedops-api.service

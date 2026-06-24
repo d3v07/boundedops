@@ -4,9 +4,11 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from boundedops.api.auth import require_operator
 from boundedops.config import get_logger
 from boundedops.contracts.parser import contract_to_json, contract_to_yaml
 from boundedops.contracts.templates import build_contract_for_incident
+from boundedops.contracts.validator import ContractValidationError, assert_valid
 from boundedops.db.database import SessionLocal, get_db
 from boundedops.db.repository import (
     ContractRepository,
@@ -123,11 +125,29 @@ def execute_run(run_id: str, incident_id: str, mode: str, client: QwenClient) ->
 
 
 @router.post("/runs")
-def create_run(req: CreateRunRequest, background: BackgroundTasks, db: Session = Depends(get_db)):
+def create_run(
+    req: CreateRunRequest,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+    _operator: str = Depends(require_operator),
+):
     if req.mode not in VALID_MODES:
         raise HTTPException(status_code=400, detail="mode must be 'society' or 'baseline'")
-    if IncidentRepository(db).get_by_id(req.incident_id) is None:
+    incident_row = IncidentRepository(db).get_by_id(req.incident_id)
+    if incident_row is None:
         raise HTTPException(status_code=404, detail=f"incident '{req.incident_id}' not found")
+    incident = {
+        "id": incident_row.id,
+        "title": incident_row.title,
+        "service": incident_row.service,
+        "severity": incident_row.severity,
+        "payload": incident_row.payload_json,
+    }
+    try:
+        assert_valid(build_contract_for_incident(incident))
+    except ContractValidationError as exc:
+        logger.error("contract_invalid", incident_id=req.incident_id, violations=exc.violations)
+        raise HTTPException(status_code=422, detail=f"contract validation failed: {exc.violations}")
     run_id = f"run_{uuid.uuid4().hex[:12]}"
     RunRepository(db).create(
         id=run_id, incident_id=req.incident_id, mode=req.mode, status="running"
@@ -150,6 +170,7 @@ def _approval_dict(approval) -> dict | None:
     return {
         "decision": approval.decision,
         "reason": approval.reason,
+        "approver": approval.approver,
         "created_at": approval.created_at,
     }
 
@@ -191,13 +212,24 @@ def get_run(run_id: str, db: Session = Depends(get_db)):
 
 
 @router.post("/runs/{run_id}/approval")
-def create_approval(run_id: str, req: ApprovalRequest, db: Session = Depends(get_db)):
+def create_approval(
+    run_id: str,
+    req: ApprovalRequest,
+    db: Session = Depends(get_db),
+    operator: str = Depends(require_operator),
+):
     if req.decision not in VALID_DECISIONS:
         raise HTTPException(status_code=400, detail="decision must be 'approved' or 'rejected'")
-    if RunRepository(db).get_by_id(run_id) is None:
+    run = RunRepository(db).get_by_id(run_id)
+    if run is None:
         raise HTTPException(status_code=404, detail=f"run '{run_id}' not found")
+    if run.status != "completed" or run.final_verdict_json is None:
+        raise HTTPException(
+            status_code=409,
+            detail=f"run must be completed with a verdict before approval; current status: {run.status}",
+        )
     approval = RunApprovalRepository(db).create(
-        run_id=run_id, decision=req.decision, reason=req.reason
+        run_id=run_id, decision=req.decision, reason=req.reason, approver=operator
     )
     return _approval_dict(approval)
 
@@ -229,12 +261,22 @@ def _simulate_rollout(run, stage: str) -> str:
 
 
 @router.post("/runs/{run_id}/rollout")
-def create_rollout(run_id: str, req: RolloutRequest, db: Session = Depends(get_db)):
+def create_rollout(
+    run_id: str,
+    req: RolloutRequest,
+    db: Session = Depends(get_db),
+    _operator: str = Depends(require_operator),
+):
     if req.stage not in VALID_STAGES:
         raise HTTPException(status_code=400, detail="stage must be 'sandbox' or 'production'")
     run = RunRepository(db).get_by_id(run_id)
     if run is None:
         raise HTTPException(status_code=404, detail=f"run '{run_id}' not found")
+    if run.status != "completed" or run.final_verdict_json is None:
+        raise HTTPException(
+            status_code=409,
+            detail=f"run must be completed with a verdict before rollout; current status: {run.status}",
+        )
 
     # Gate 1 — an action needing approval can't roll out until a human has approved it.
     requires_approval = bool((run.final_verdict_json or {}).get("requires_human_approval"))

@@ -6,7 +6,10 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from boundedops.api.auth import require_operator
 from boundedops.config import get_logger
+from boundedops.contracts.templates import build_contract_for_incident
+from boundedops.contracts.validator import ContractValidationError, assert_valid
 from boundedops.db.database import SessionLocal, get_db
 from boundedops.db.repository import EvalResultRepository, IncidentRepository
 from boundedops.orchestrator.evaluation import run_mode
@@ -102,13 +105,33 @@ def execute_eval(eval_id: str, limit: int | None, modes: list[str]) -> None:
 
 @router.post("/evals/run")
 def run_eval_endpoint(
-    req: RunEvalRequest, background: BackgroundTasks, db: Session = Depends(get_db)
+    req: RunEvalRequest,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+    _operator: str = Depends(require_operator),
 ):
     modes = [m for m in req.modes if m in VALID_MODES]
     if not modes:
         raise HTTPException(status_code=400, detail="modes must be a subset of baseline, society")
-    if not IncidentRepository(db).list_all():
+    rows = IncidentRepository(db).list_all()
+    if not rows:
         raise HTTPException(status_code=400, detail="no incidents seeded")
+    for row in rows:
+        incident = {
+            "id": row.id,
+            "title": row.title,
+            "service": row.service,
+            "severity": row.severity,
+            "payload": row.payload_json,
+        }
+        try:
+            assert_valid(build_contract_for_incident(incident))
+        except ContractValidationError as exc:
+            logger.error("contract_invalid", incident_id=row.id, violations=exc.violations)
+            raise HTTPException(
+                status_code=422,
+                detail=f"contract validation failed for '{row.id}': {exc.violations}",
+            )
     eval_id = f"eval_{uuid.uuid4().hex[:12]}"
     background.add_task(execute_eval, eval_id, req.limit, modes)
     return {"eval_id": eval_id, "status": "running", "modes": modes}

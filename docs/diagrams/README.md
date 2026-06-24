@@ -1,8 +1,13 @@
 # Diagrams
 
-- **Architecture diagram** — lives in [../architecture.md](../architecture.md) as a Mermaid diagram
-  (renders on GitHub). It shows Browser → Next.js → FastAPI (Alibaba ECS) → Orchestrator → ARCL /
-  Tool Broker / Budget Ledger → Qwen Cloud + Evidence Store → Judge → Human Approval Gate.
+- **Architecture diagram (SVG)** — [architecture.svg](architecture.svg) is the hand-authored,
+  white-background system diagram: Incident → ARCL contract → Orchestrator → the six agents, which
+  *propose* every tool call to the Tool Broker choke point (the broker enforces the contract + budget
+  and executes), then disagreement detection → Judge verdict → human approval gate → staged
+  sandbox→production rollout, with the single-agent baseline + evaluation harness in a parallel lane
+  and Qwen Cloud as the model provider.
+- **Architecture diagram (Mermaid)** — the same control path also renders inline in
+  [../architecture.md](../architecture.md) for GitHub.
 
 ## Operator-supplied screenshots (for the Alibaba Cloud proof)
 

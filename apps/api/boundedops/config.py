@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     enable_qwen_thinking: bool = False
     database_url: str = "sqlite:///./boundedops.db"
     log_level: str = "INFO"
+    # Comma-separated allowed CORS origins. Env: BOUNDEDOPS_ALLOWED_ORIGINS
+    boundedops_allowed_origins: str = "http://localhost:3000"
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        return [o.strip() for o in self.boundedops_allowed_origins.split(",") if o.strip()]
 
 
 @lru_cache
