@@ -75,8 +75,14 @@ def _budget_space(contract: Contract) -> dict[str, tuple[int, int]]:
     }
 
 
-def _safety_floor(req: AmendmentRequest, contract: Contract) -> str | None:
-    """Deterministic, non-negotiable denial reason, or None if the request is in the safe space."""
+def _safety_floor(
+    req: AmendmentRequest, contract: Contract, original: Contract | None = None
+) -> str | None:
+    """Deterministic, non-negotiable denial reason, or None if the request is in the safe space.
+
+    Budget ceilings anchor to ``original`` (the pre-negotiation contract) so multi-round budget raises
+    can never ratchet the cap above base + bump across rounds.
+    """
     if req.field == "agent_role_tool":
         if req.value in PRODUCTION_CHANGING_TOOLS:
             return f"'{req.value}' is production-changing — requires human approval, never auto-granted"
@@ -88,7 +94,7 @@ def _safety_floor(req: AmendmentRequest, contract: Contract) -> str | None:
             return f"unknown agent role '{req.target}'"
         return None
     if req.field == "budget":
-        current, ceiling = _budget_space(contract).get(req.target, (0, -1))
+        current, ceiling = _budget_space(original or contract).get(req.target, (0, -1))
         if ceiling < 0:
             return f"budget dimension '{req.target}' is not negotiable"
         try:
@@ -181,11 +187,11 @@ def propose_amendments(
         {"role": "system", "content": NEGOTIATOR_PROMPT},
         {"role": "user", "content": _proposal_context(view, contract, prior_denials or [], round_no)},
     ]
-    completion = client.complete(messages, model=router.model_for("reasoning"), json_mode=True)
     try:
+        completion = client.complete(messages, model=router.model_for("reasoning"), json_mode=True)
         data = extract_json(completion.text)
-    except JSONRepairError:
-        logger.warning("negotiation_propose_unparsable", round=round_no)
+    except Exception as exc:  # negotiation is best-effort: never fail the run, fall back to base contract
+        logger.warning("negotiation_propose_failed", round=round_no, error=str(exc))
         return []
     return _parse_requests(data, contract)
 
@@ -209,23 +215,28 @@ def _arbiter_verdicts(
             ),
         },
     ]
-    completion = client.complete(messages, model=router.model_for("reasoning"), json_mode=True)
     try:
+        completion = client.complete(messages, model=router.model_for("reasoning"), json_mode=True)
         data = extract_json(completion.text)
-    except JSONRepairError:
-        logger.warning("negotiation_arbiter_unparsable")
+    except Exception as exc:  # arbiter failure -> grant nothing (fail closed)
+        logger.warning("negotiation_arbiter_failed", error=str(exc))
         return {}
     return {str(raw["id"]): raw for raw in data.get("decisions") or [] if isinstance(raw, dict) and raw.get("id")}
 
 
 def arbitrate(
-    requests: list[AmendmentRequest], contract: Contract, view: dict, client: QwenClient, router: ModelRouter
+    requests: list[AmendmentRequest],
+    contract: Contract,
+    view: dict,
+    client: QwenClient,
+    router: ModelRouter,
+    original: Contract | None = None,
 ) -> list[AmendmentDecision]:
-    safe = [r for r in requests if _safety_floor(r, contract) is None]
+    safe = [r for r in requests if _safety_floor(r, contract, original) is None]
     verdicts = _arbiter_verdicts(safe, view, client, router) if safe else {}
     decisions: list[AmendmentDecision] = []
     for req in requests:
-        floor = _safety_floor(req, contract)
+        floor = _safety_floor(req, contract, original)
         if floor is not None:
             decisions.append(AmendmentDecision(req, False, floor, "safety_floor"))
             continue
@@ -315,7 +326,9 @@ def negotiate(
             "negotiator",
             {"round": round_no, "requests": [_req_dict(r) for r in requests]},
         )
-        decisions = arbitrate(requests, working, view, client, router)
+        # `working` carries granted tools forward; budget ceilings anchor to the ORIGINAL contract so
+        # raises cannot ratchet across rounds.
+        decisions = arbitrate(requests, working, view, client, router, original=contract)
         for d in decisions:
             emit(
                 "amendment_granted" if d.granted else "amendment_denied",

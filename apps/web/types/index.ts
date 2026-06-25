@@ -171,9 +171,9 @@ export interface ContractNegotiatedPayload {
 
 export interface AmendmentRequest {
   requester: string;
-  field: "agent_role_tool" | "allowed_tool";
+  field: "agent_role_tool" | "budget";
   target: string;
-  value: string;
+  value: string | number;
   rationale: string;
 }
 

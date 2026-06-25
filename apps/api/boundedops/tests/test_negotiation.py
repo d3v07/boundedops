@@ -210,6 +210,35 @@ def test_negotiation_runs_a_second_round_after_a_denial() -> None:
     assert "search_runbook" in outcome.final_contract.agent_roles["evidence_agent"].allowed_tools
 
 
+def test_budget_ceiling_cannot_ratchet_across_two_rounds() -> None:
+    # Round 1 grants max_tool_calls = base+6 (=20, the ceiling) alongside a denied tool, forcing round 2;
+    # round 2's request for base+12 (=26) must be floored — the ceiling anchors to the ORIGINAL contract.
+    contract = load_contract(EXAMPLE)  # base max_tool_calls 14, ceiling 20
+    client = FakeQwenClient(
+        [
+            json.dumps(
+                {"requests": [
+                    {"requester": "dbre_agent", "field": "budget", "target": "max_tool_calls", "value": 20, "rationale": "more"},
+                    {"requester": "evidence_agent", "field": "agent_role_tool", "target": "evidence_agent", "value": "explain_query", "rationale": "x"},
+                ]}
+            ),
+            json.dumps(
+                {"decisions": [
+                    {"id": "budget:max_tool_calls:20", "granted": True, "reason": "ok"},
+                    {"id": "agent_role_tool:evidence_agent:explain_query", "granted": False, "reason": "no"},
+                ]}
+            ),
+            json.dumps({"requests": [{"requester": "dbre_agent", "field": "budget", "target": "max_tool_calls", "value": 26, "rationale": "even more"}]}),
+            json.dumps({"decisions": [{"id": "budget:max_tool_calls:26", "granted": True, "reason": "sure"}]}),
+        ]
+    )
+    outcome = negotiate(contract, VIEW, client, ROUTER, lambda *_a: None)
+    assert outcome.final_contract.budget.max_tool_calls == 20  # capped at the original ceiling, not 26
+    ratchet = [d for d in outcome.decisions if d.request.value == 26][0]
+    assert ratchet.granted is False
+    assert ratchet.decided_by == "safety_floor"
+
+
 # ── Runner integration (flag on / off) ────────────────────────────────────────
 
 
