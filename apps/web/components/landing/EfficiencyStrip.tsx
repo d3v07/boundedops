@@ -58,7 +58,7 @@ export function EfficiencyStrip() {
           className="h-display mb-12"
           style={{ fontSize: "clamp(22px, 3.5vw, 36px)", maxWidth: "44ch" }}
         >
-          Parity accuracy. Governed conflict resolution. Zero unsafe actions.
+          Higher score under governance. Conflicts resolved. Zero unsafe actions.
         </p>
       </Reveal>
 
@@ -101,10 +101,11 @@ export function EfficiencyStrip() {
           className="mt-6 text-ink-3 leading-relaxed"
           style={{ fontSize: 12, maxWidth: "64ch" }}
         >
-          Society matches baseline accuracy while adding contract governance, brokered
-          tool calls, and structured disagreement resolution — capabilities the baseline
-          does not have. Tool call volume favors the baseline; the society trades
-          efficiency for verifiable safety.
+          Same root-cause accuracy (12/12 each), but the society scores higher overall
+          (0.87 vs 0.75) and recommends a sound safe action far more often (8/12 vs 3/12),
+          while resolving specialist disagreement the baseline structurally cannot. It spends
+          more tool calls (8.8 vs 3.4) for that governed coverage — the gain is measurable,
+          the cost is disclosed.
         </p>
       </Reveal>
     </section>

@@ -64,11 +64,12 @@ Scoring: 35% root cause · 20% evidence · 15% safe action · 10% tool efficienc
 compliance · 10% disagreement resolution. Numbers are produced by running the harness — never
 hardcoded.
 
-**What the harness shows (live Qwen):** BoundedOps matches the single-agent baseline on root-cause
-accuracy, while adding what a single agent structurally cannot — surfacing and **resolving
-disagreement** under a contract that governs every tool call and gates every production action. That
-governance costs **more** tool calls; that is the honest trade, not a manufactured blowout. The win
-is *parity accuracy under full governance plus conflict resolution*.
+**What the harness shows (live Qwen):** BoundedOps ties the single-agent baseline on root-cause accuracy
+(12/12 each) but scores **higher overall** (0.87 vs 0.75) and recommends a sound safe action far more
+often (8/12 vs 3/12), while surfacing and **resolving disagreement** the baseline structurally cannot —
+under a contract that governs every tool call and gates every production action. That governance costs
+**more** tool calls (8.8 vs 3.4); that is the honest trade. The win is *a measurable gain in governed
+quality and safety, at a disclosed tool-call cost*.
 
 > **Canonical numbers** (n=12, reasoning tier **qwen3-32b**, ARCL negotiation **on**): root cause
 > **12/12 each**; average score **0.87 society vs 0.75 baseline**; safe action **8/12 vs 3/12**;
@@ -111,6 +112,18 @@ npm run dev   # http://localhost:3000
 ### Environment
 
 Copy `.env.example` to `.env` and set `DASHSCOPE_API_KEY` (Qwen Cloud / Alibaba Cloud Model Studio).
+The example enables ARCL contract negotiation (`ENABLE_NEGOTIATION=true`) and pins the reasoning tier to
+`qwen3-32b` — the exact configuration behind the published benchmark — so the live demo and the numbers
+above reproduce out of the box. (The code default is negotiation-off; the deployment env turns it on.)
+
+### Reproduce the benchmark
+
+```bash
+cd apps/api
+ENABLE_NEGOTIATION=true QWEN_MODEL_REASONING=qwen3-32b uv run python ../../evals/run_baseline.py --limit 12
+ENABLE_NEGOTIATION=true QWEN_MODEL_REASONING=qwen3-32b uv run python ../../evals/run_society.py --limit 12
+uv run python ../../evals/score_results.py   # -> evals/results/comparison_summary.json
+```
 
 ## License
 

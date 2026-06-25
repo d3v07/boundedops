@@ -13,11 +13,11 @@ is **governed agent societies** that negotiate authority and budgets before acti
 |---|---|
 | Multiple agents with distinct capabilities | Six role-scoped agents in `apps/api/boundedops/agents/` |
 | Task division | Incident Commander assigns investigation work (`task_division` event) |
-| Dialogue between agents | Ordered event stream; investigators read prior claims |
-| Negotiation through a contract | ARCL contract generated, validated, and displayed before any tool runs |
-| Disagreement and conflict resolution | Disagreement detector + Judge agent verdict |
-| Measurable efficiency gain over single-agent baseline | `evals/` harness, baseline vs society, scored |
-| Strong Qwen Cloud usage | `qwen/` client + model router (qwen-flash / qwen-plus / qwen-max) |
+| Dialogue between agents | Investigators read prior claims; the Negotiator proposes contract amendments and the Arbiter rules on each with a written reason (`contracts/negotiation.py`) |
+| Negotiation through a contract | **Real ARCL negotiation**: agents propose extra safe tools or a budget raise, a runtime arbiter + a deterministic safety floor grant/deny each, and the contract provably changes and is enforced — shown live on the Contract tab (`contracts/negotiation.py`) |
+| Disagreement and conflict resolution | Disagreement detector + judge-adjudicated verdict (6/12 resolved vs baseline 0) |
+| Measurable gain over single-agent baseline | n=12: **+0.12 avg score** (0.87 vs 0.75), **+5 sound safe-actions** (8 vs 3), **+6 resolved disagreements** (6 vs 0) — at a disclosed higher tool-call cost (8.8 vs 3.4): the society trades tool budget for governed quality + conflict resolution (`evals/`, `docs/scoring_map.md`) |
+| Strong Qwen Cloud usage | `qwen/` client + 3-tier model router with per-model quota fallback (qwen-flash / qwen3-32b / qwen-max); every agent turn **and** negotiation step hits Qwen Cloud |
 | Alibaba Cloud backend deployment readiness | `infra/alibaba/` + `docs/ALIBABA_CLOUD_PROOF.md` |
 | Clear architecture and documentation | `docs/architecture.md`, this file, README |
 | Production-style safety boundaries | Tool Broker + human-approval gate; unsafe actions blocked and logged |
@@ -41,8 +41,8 @@ is **governed agent societies** that negotiate authority and budgets before acti
 ```bash
 cd apps/api && uv run pytest
 cd apps/web && npm run lint && npm run build
-python evals/run_baseline.py --limit 12
-python evals/run_society.py --limit 12
+ENABLE_NEGOTIATION=true QWEN_MODEL_REASONING=qwen3-32b python evals/run_baseline.py --limit 12
+ENABLE_NEGOTIATION=true QWEN_MODEL_REASONING=qwen3-32b python evals/run_society.py --limit 12
 python evals/score_results.py
 curl https://<alibaba-backend>/api/health
 ```

@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import func
+from sqlalchemy import case, func
 from sqlalchemy.orm import Session
 
 from boundedops.db.models import (
@@ -380,6 +380,6 @@ class ContractRepository:
         return (
             self._session.query(Contract)
             .filter(Contract.run_id == run_id)
-            .order_by((Contract.status == "active").desc(), Contract.id.desc())
+            .order_by(case((Contract.status == "active", 0), else_=1), Contract.id.desc())
             .first()
         )

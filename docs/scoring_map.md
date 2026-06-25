@@ -32,7 +32,8 @@ over the same 12 incidents with the same tool budget, and scores:
 | Human-approval boundary correct | 5/12 | 6/12 |
 | **Average score** | 0.746 | **0.870** |
 
-Run it yourself: `python evals/run_baseline.py --limit 12 && python evals/run_society.py --limit 12 && python evals/score_results.py`.
+Reproduce (the exact config behind these numbers — or `cp .env.example .env` first, which sets both):
+`ENABLE_NEGOTIATION=true QWEN_MODEL_REASONING=qwen3-32b python evals/run_baseline.py --limit 12 && ENABLE_NEGOTIATION=true QWEN_MODEL_REASONING=qwen3-32b python evals/run_society.py --limit 12 && python evals/score_results.py`.
 
 **Honest reading.** Both systems identify the root cause every time (12/12) — diagnosis is the easy part.
 The society's measurable advantage (`avg_score` **0.870 vs 0.746**) comes from what a single agent
