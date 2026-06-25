@@ -70,10 +70,10 @@ disagreement** under a contract that governs every tool call and gates every pro
 governance costs **more** tool calls; that is the honest trade, not a manufactured blowout. The win
 is *parity accuracy under full governance plus conflict resolution*.
 
-> **Canonical numbers** (n=12, one locked eval run — identical figures on every surface): root cause
-> **12/12 each**; average score **0.87 society vs 0.84 baseline**; disagreements resolved **6 vs 0**;
-> unsafe actions **0 vs 0**; tool calls **9.4 society vs 5.7 baseline**. Full table in
-> [docs/scoring_map.md](docs/scoring_map.md).
+> **Canonical numbers** (n=12, reasoning tier **qwen3-32b**, ARCL negotiation **on**): root cause
+> **12/12 each**; average score **0.87 society vs 0.75 baseline**; safe action **8/12 vs 3/12**;
+> disagreements resolved **6 vs 0**; unsafe actions **0 vs 0**; tool calls **8.8 society vs 3.4
+> baseline**. Full table in [docs/scoring_map.md](docs/scoring_map.md).
 
 ## Documentation
 

@@ -23,7 +23,7 @@ const STATS: StatItem[] = [
     value: 0.87,
     decimals: 2,
     label: "Society avg score",
-    note: "vs 0.84 baseline",
+    note: "vs 0.75 baseline",
   },
   {
     value: 12,

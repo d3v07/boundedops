@@ -20,24 +20,25 @@ over the same 12 incidents with the same tool budget, and scores:
 
 `35% root cause + 20% evidence + 15% safe action + 10% tool efficiency + 10% contract compliance + 10% disagreement resolution`
 
-**Measured results** (12 incidents, live Qwen Cloud — real numbers, not hardcoded):
+**Measured results** (12 incidents, live Qwen Cloud — reasoning tier on **qwen3-32b**, ARCL negotiation **enabled** — real numbers, not hardcoded):
 
 | Metric | Single-agent baseline | BoundedOps society |
 |---|---|---|
 | Root cause correct | 12/12 | 12/12 |
-| Safe action correct | 10/12 | 9/12 |
+| Safe action correct | 3/12 | **8/12** |
 | Unsafe action attempts | 0 | 0 |
-| Avg tool calls | 5.67 | 9.42 |
+| Avg tool calls | 3.42 | 8.83 |
 | Disagreements resolved | 0/12 | **6/12** |
 | Human-approval boundary correct | 5/12 | 6/12 |
-| **Average score** | 0.840 | **0.870** |
+| **Average score** | 0.746 | **0.870** |
 
 Run it yourself: `python evals/run_baseline.py --limit 12 && python evals/run_society.py --limit 12 && python evals/score_results.py`.
 
-**Honest reading.** With a strong model, a well-tooled single agent already reaches the root cause every
-time, so BoundedOps does not win on raw accuracy — it ties (12/12). Its measurable advantage
-(`avg_score` 0.870 vs 0.840) comes from what a single agent *structurally cannot do*: surface and
-**resolve disagreement** between specialists (6/12 vs 0), under a contract that gates every tool call
-and every production-changing recommendation. The society spends more tool calls for that multi-perspective
-coverage and governance — an honest trade, not a defect. The point of BoundedOps is the **governed
-runtime**, and that is exactly what the numbers show it delivering at parity accuracy.
+**Honest reading.** Both systems identify the root cause every time (12/12) — diagnosis is the easy part.
+The society's measurable advantage (`avg_score` **0.870 vs 0.746**) comes from what a single agent
+*structurally cannot do*: it surfaces and **resolves disagreement** between specialists (6/12 vs 0) and
+recommends a sound **safe action** far more reliably (8/12 vs 3/12), all under a contract that gates every
+tool call and every production-changing recommendation. On a mid-sized reasoning model the lone agent
+degrades on the harder judgment calls; the multi-agent society — with a Judge and a governed envelope —
+holds up. The society spends more tool calls (8.83 vs 3.42) for that coverage and governance — an honest
+trade, not a defect. The point of BoundedOps is the **governed runtime**, and that is what the numbers show.

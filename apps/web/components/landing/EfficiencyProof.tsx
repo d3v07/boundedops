@@ -11,9 +11,9 @@ import { motion, useReducedMotion, useInView } from "framer-motion";
 import { Reveal, CountUp } from "@/components/Motion";
 
 /* ── Bar chart data — canonical numbers from evals/results/comparison_summary.json
- * (n=12). Avg score 0.87 vs 0.84; disagreements resolved 6 vs 0 (judge-adjudicated
- * convergence metric); both systems 0 unsafe attempts. Society spends MORE tool calls
- * (9.42 vs 5.67) — shown honestly as the trade-off the society loses on.
+ * (n=12, reasoning tier qwen3-32b, negotiation on). Avg score 0.87 vs 0.75; disagreements
+ * resolved 6 vs 0 (judge-adjudicated); both systems 0 unsafe attempts. Society spends MORE
+ * tool calls (8.83 vs 3.42) — shown honestly as the trade-off the society loses on.
  * ─────────────────────────────────────────────────────────────────────────── */
 
 interface BarDef {
@@ -29,7 +29,7 @@ const BARS: BarDef[] = [
   {
     metric: "Avg score",
     society: 0.87,
-    baseline: 0.84,
+    baseline: 0.75,
     format: (v) => v.toFixed(2),
     higher_is_better: true,
   },
@@ -43,8 +43,8 @@ const BARS: BarDef[] = [
   },
   {
     metric: "Avg tool calls",
-    society: 9.42,
-    baseline: 5.67,
+    society: 8.83,
+    baseline: 3.42,
     format: (v) => v.toFixed(2),
     higher_is_better: false,
     note: "governance costs more — honest trade",
