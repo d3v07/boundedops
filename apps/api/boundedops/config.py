@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     # straight from the Model Studio console. Unknown ids simply error and are skipped.
     qwen_fallback_models: str = ""
     enable_qwen_thinking: bool = False
+    # When true, the society runs a real ARCL negotiation phase (agents propose contract amendments,
+    # a runtime arbiter grants/denies) before investigating. Off by default. Env: ENABLE_NEGOTIATION
+    enable_negotiation: bool = False
     database_url: str = "sqlite:///./boundedops.db"
     log_level: str = "INFO"
     # Comma-separated allowed CORS origins. Env: BOUNDEDOPS_ALLOWED_ORIGINS

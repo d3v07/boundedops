@@ -142,6 +142,10 @@ export interface Verdict {
 export type RunEventType =
   | "run_started"
   | "contract_negotiated"
+  | "contract_proposal"
+  | "amendment_granted"
+  | "amendment_denied"
+  | "contract_amended"
   | "task_division"
   | "agent_message"
   | "agent_claim"
@@ -163,6 +167,32 @@ export interface ContractNegotiatedPayload {
   blocked_tools: string[];
   human_approval_required_for: string[];
   budget: ContractBudget;
+}
+
+export interface AmendmentRequest {
+  requester: string;
+  field: "agent_role_tool" | "allowed_tool";
+  target: string;
+  value: string;
+  rationale: string;
+}
+
+export interface ContractProposalPayload {
+  requests: AmendmentRequest[];
+}
+
+export interface AmendmentDecisionPayload {
+  requester: string;
+  field: string;
+  target: string;
+  value: string;
+  reason: string;
+  decided_by: "arbiter_llm" | "safety_floor";
+}
+
+export interface ContractAmendedPayload {
+  amendments_applied: number;
+  summary: string;
 }
 
 export interface AgentClaimPayload {

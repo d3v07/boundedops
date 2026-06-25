@@ -24,6 +24,7 @@ from boundedops.orchestrator.baseline import BaselineRunner
 from boundedops.orchestrator.runner import SocietyRunner
 from boundedops.orchestrator.state import RunSink
 from boundedops.qwen.client import DashScopeClient, QwenClient
+from boundedops.schemas.contract import Contract
 
 logger = get_logger("routes_runs")
 router = APIRouter(tags=["runs"])
@@ -98,11 +99,14 @@ def execute_run(run_id: str, incident_id: str, mode: str, client: QwenClient) ->
             "payload": incident_row.payload_json,
         }
         contract = build_contract_for_incident(incident)
-        ContractRepository(session).create(
+        contract_repo = ContractRepository(session)
+        # The base contract is the "proposed" envelope; a society run may negotiate amendments, so the
+        # final governing contract is written back as "active" once the run completes.
+        contract_repo.create(
             run_id=run_id,
             contract_yaml=contract_to_yaml(contract),
             contract_json=contract_to_json(contract),
-            status="active",
+            status="proposed",
         )
         persist_event, persist_tool_call, persist_evidence = _persisters(session, run_id)
         sink = RunSink(
@@ -113,6 +117,13 @@ def execute_run(run_id: str, incident_id: str, mode: str, client: QwenClient) ->
         )
         runner = SocietyRunner(client) if mode == "society" else BaselineRunner(client)
         result = runner.run(run_id=run_id, incident=incident, contract=contract, sink=sink)
+        final_contract = Contract.model_validate(result.contract_json)
+        contract_repo.create(
+            run_id=run_id,
+            contract_yaml=contract_to_yaml(final_contract),
+            contract_json=result.contract_json,
+            status="active",
+        )
         run_repo.update_status(
             run_id, "completed", final_verdict_json=result.verdict, metrics_json=result.metrics
         )

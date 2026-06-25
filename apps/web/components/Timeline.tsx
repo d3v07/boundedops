@@ -8,6 +8,10 @@ import { Collapsible, Confidence } from "@/components";
 type RunEventType =
   | "run_started"
   | "contract_negotiated"
+  | "contract_proposal"
+  | "amendment_granted"
+  | "amendment_denied"
+  | "contract_amended"
   | "task_division"
   | "agent_message"
   | "agent_claim"
@@ -45,6 +49,10 @@ const PHASE_ORDER: Phase[] = ["negotiation", "investigation", "resolution"];
 const EVENT_PHASE: Record<RunEventType, Phase> = {
   run_started:          "negotiation",
   contract_negotiated:  "negotiation",
+  contract_proposal:    "negotiation",
+  amendment_granted:    "negotiation",
+  amendment_denied:     "negotiation",
+  contract_amended:     "negotiation",
   task_division:        "negotiation",
   agent_message:        "investigation",
   agent_claim:          "investigation",
@@ -61,6 +69,10 @@ const EVENT_PHASE: Record<RunEventType, Phase> = {
 const EVENT_LABEL: Record<RunEventType, string> = {
   run_started:          "Run started",
   contract_negotiated:  "Contract negotiated",
+  contract_proposal:    "Amendment proposed",
+  amendment_granted:    "Amendment granted",
+  amendment_denied:     "Amendment denied",
+  contract_amended:     "Contract amended",
   task_division:        "Task division",
   agent_message:        "Message",
   agent_claim:          "Claim",
@@ -117,6 +129,10 @@ function EventRow({ event, index, reduced }: RowProps) {
   const isDisagreement = event_type === "disagreement";
   const isClaim       = event_type === "agent_claim";
   const isVerdict     = event_type === "verdict";
+  const isProposal    = event_type === "contract_proposal";
+  const isGranted     = event_type === "amendment_granted";
+  const isDenied      = event_type === "amendment_denied";
+  const isAmended     = event_type === "contract_amended";
 
   const toolName       = str(payload, "tool_name");
   const blockedReason  = str(payload, "blocked_reason") ?? str(payload, "reason");
@@ -124,6 +140,19 @@ function EventRow({ event, index, reduced }: RowProps) {
   const rootCause      = str(payload, "root_cause");
   const claimText      = str(payload, "claim");
   const confidence     = num(payload, "confidence");
+
+  const amendValue   = str(payload, "value");
+  const amendReason  = str(payload, "reason");
+  const decidedBy    = str(payload, "decided_by");
+  const decidedLabel = decidedBy === "safety_floor" ? "safety floor"
+    : decidedBy === "arbiter_llm" ? "arbiter" : decidedBy;
+  const amendSummary = str(payload, "summary");
+  const requests     = Array.isArray(payload.requests)
+    ? (payload.requests as Record<string, unknown>[])
+    : [];
+
+  const goodTone = isToolCall || isGranted;
+  const badTone  = isBlocked || isDenied;
 
   const variants = reduced ? rowVariantsReduced : rowVariants;
 
@@ -145,7 +174,7 @@ function EventRow({ event, index, reduced }: RowProps) {
 
       {/* Agent name */}
       <span className="text-[13px] text-ink-2 truncate shrink-0 w-28 pt-px">
-        {agent_name}
+        {agent_name || "system"}
       </span>
 
       {/* Label + inline details */}
@@ -154,18 +183,18 @@ function EventRow({ event, index, reduced }: RowProps) {
         <span
           className={[
             "text-[13px] font-medium",
-            isBlocked      ? "text-bad"  : "",
+            badTone        ? "text-bad"  : "",
             isDisagreement ? "text-warn" : "",
-            isToolCall     ? "text-ok"   : "",
-            !isBlocked && !isDisagreement && !isToolCall ? "text-ink" : "",
+            goodTone       ? "text-ok"   : "",
+            !badTone && !isDisagreement && !goodTone ? "text-ink" : "",
           ]
             .filter(Boolean)
             .join(" ")}
         >
-          {isToolCall && (
+          {goodTone && (
             <span className="mr-1.5 text-ok" aria-hidden="true">✓</span>
           )}
-          {isBlocked && (
+          {badTone && (
             <span className="mr-1.5 text-bad" aria-hidden="true">✕</span>
           )}
           {label}
@@ -174,6 +203,14 @@ function EventRow({ event, index, reduced }: RowProps) {
           ) : null}
           {isBlocked && toolName ? (
             <span className="ml-1.5 font-mono text-[12px] text-bad font-normal">{toolName}</span>
+          ) : null}
+          {(isGranted || isDenied) && amendValue ? (
+            <span className={`ml-1.5 font-mono text-[12px] font-normal ${isGranted ? "text-ok" : "text-bad"}`}>
+              {amendValue}
+            </span>
+          ) : null}
+          {decidedLabel && (isGranted || isDenied) ? (
+            <span className="ml-1.5 font-mono text-[11px] text-ink-3 font-normal">· {decidedLabel}</span>
           ) : null}
         </span>
 
@@ -200,6 +237,37 @@ function EventRow({ event, index, reduced }: RowProps) {
           <div className="mt-1.5 max-w-[200px]">
             <Confidence value={confidence} />
           </div>
+        )}
+
+        {/* Proposed amendments */}
+        {isProposal && requests.length > 0 && (
+          <ul className="mt-0.5 space-y-0.5">
+            {requests.map((r, i) => {
+              const requester = str(r, "requester");
+              const value = str(r, "value");
+              const rationale = str(r, "rationale");
+              return (
+                <li key={i} className="text-[12px] text-ink-2 leading-snug">
+                  {requester ? <span className="text-ink">{requester}</span> : null}
+                  {requester ? " requests " : "Requests "}
+                  {value ? <span className="font-mono text-[11px]">{value}</span> : null}
+                  {rationale ? <span className="text-ink-3"> → {rationale}</span> : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {/* Amendment decision reason */}
+        {(isGranted || isDenied) && amendReason && (
+          <p className={`mt-0.5 text-[12px] leading-snug ${isGranted ? "text-ok/75" : "text-bad/75"}`}>
+            {amendReason}
+          </p>
+        )}
+
+        {/* Contract amended summary */}
+        {isAmended && amendSummary && (
+          <p className="mt-0.5 text-[12px] text-ink-2 leading-snug">{amendSummary}</p>
         )}
       </div>
     </motion.div>

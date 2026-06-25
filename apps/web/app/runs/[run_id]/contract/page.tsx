@@ -7,6 +7,7 @@ import {
   PageHeader,
   Tabs,
   ContractSummary,
+  NegotiationTranscript,
   Section,
   Card,
   LoadingState,
@@ -22,6 +23,13 @@ type ContractView = {
   human_approval_required_for: string[];
   budget: ContractBudget;
 };
+
+const NEGOTIATION_EVENT_TYPES = new Set<string>([
+  "contract_proposal",
+  "amendment_granted",
+  "amendment_denied",
+  "contract_amended",
+]);
 
 function asContractPayload(p: Record<string, unknown>): ContractNegotiatedPayload | null {
   if (Array.isArray(p.allowed_tools) && Array.isArray(p.blocked_tools) && p.budget) {
@@ -52,6 +60,7 @@ export default function RunContractPage() {
 
   const [contract, setContract] = useState<Contract | null>(null);
   const [eventContract, setEventContract] = useState<ContractNegotiatedPayload | null>(null);
+  const [negotiationEvents, setNegotiationEvents] = useState<RunEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,6 +77,7 @@ export default function RunContractPage() {
         const cp = asContractPayload(ce.payload);
         if (cp) setEventContract(cp);
       }
+      setNegotiationEvents(evs.filter((e) => NEGOTIATION_EVENT_TYPES.has(e.event_type)));
       setLoading(false);
     }).catch((e: Error) => {
       if (!cancelled) {
@@ -107,24 +117,38 @@ export default function RunContractPage() {
       {loading && <LoadingState label="Loading contract…" rows={4} />}
       {error && <ErrorState message={error} />}
 
-      {!loading && !error && !resolved && (
+      {!loading && !error && !resolved && negotiationEvents.length === 0 && (
         <EmptyState
           title="Contract not available"
           message="Contract data has not been recorded for this run."
         />
       )}
 
-      {!loading && !error && resolved && (
-        <Reveal>
-          <Section label="ARCL instrument">
-            <Card>
-              <ContractSummary
-                contract={resolved}
-                yaml={contract?.contract_yaml ?? undefined}
-              />
-            </Card>
-          </Section>
-        </Reveal>
+      {!loading && !error && (resolved || negotiationEvents.length > 0) && (
+        <div className="space-y-12">
+          {negotiationEvents.length > 0 && (
+            <Reveal>
+              <Section label="Negotiation">
+                <Card>
+                  <NegotiationTranscript events={negotiationEvents} />
+                </Card>
+              </Section>
+            </Reveal>
+          )}
+
+          {resolved && (
+            <Reveal>
+              <Section label="ARCL instrument">
+                <Card>
+                  <ContractSummary
+                    contract={resolved}
+                    yaml={contract?.contract_yaml ?? undefined}
+                  />
+                </Card>
+              </Section>
+            </Reveal>
+          )}
+        </div>
       )}
     </div>
   );

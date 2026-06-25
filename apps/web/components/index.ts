@@ -45,6 +45,7 @@ export { ApprovalGate } from "./ApprovalGate";
 export { RolloutPanel } from "./RolloutPanel";
 export * from "./Timeline";
 export * from "./ContractSummary";
+export * from "./NegotiationTranscript";
 export * from "./EvidenceList";
 export * from "./VerdictSummary";
 export * from "./BrokerLog";

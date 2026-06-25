@@ -376,4 +376,10 @@ class ContractRepository:
         return contract
 
     def get_by_run(self, run_id: str) -> Optional[Contract]:
-        return self._session.query(Contract).filter(Contract.run_id == run_id).first()
+        # Prefer the negotiated "active" contract over the pre-run "proposed" base.
+        return (
+            self._session.query(Contract)
+            .filter(Contract.run_id == run_id)
+            .order_by((Contract.status == "active").desc(), Contract.id.desc())
+            .first()
+        )

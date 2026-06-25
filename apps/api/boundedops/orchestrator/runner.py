@@ -7,6 +7,7 @@ from boundedops.agents.judge_agent import JudgeAgent
 from boundedops.agents.risk_agent import RiskAgent
 from boundedops.config import get_logger
 from boundedops.contracts.enforcer import ContractEnforcer, action_requires_approval
+from boundedops.contracts.negotiation import negotiate as run_negotiation
 from boundedops.contracts.parser import contract_to_json
 from boundedops.orchestrator.budget_ledger import BudgetLedger
 from boundedops.orchestrator.disagreement import detect_disagreement, resolution_achieved
@@ -44,12 +45,30 @@ class SocietyRunner:
         self.router = router or default_router()
         self.repair = repair
 
-    def run(self, *, run_id: str, incident: dict, contract: Contract, sink: RunSink) -> RunResult:
+    def run(
+        self,
+        *,
+        run_id: str,
+        incident: dict,
+        contract: Contract,
+        sink: RunSink,
+        negotiate: bool | None = None,
+    ) -> RunResult:
+        world = incident.get("payload", {}) or {}
+        view = safe_incident_view(incident)
+
+        sink.emit("run_started", None, {"mode": self.mode, "incident_title": view["title"]})
+
+        # Real ARCL negotiation (flag-gated): agents propose contract amendments, an arbiter grants or
+        # denies, and the amended contract governs the rest of the run. Off by default -> base contract.
+        if self._should_negotiate(negotiate):
+            contract = run_negotiation(
+                contract, view, self.client, self.router, sink.emit
+            ).final_contract
+
         ledger = BudgetLedger(contract.budget)
         ledger.start()
-        world = incident.get("payload", {}) or {}
         broker = ToolBroker(run_id, ContractEnforcer(contract), ledger, world, sink)
-        view = safe_incident_view(incident)
         deps = AgentDeps(
             client=self.client,
             broker=broker,
@@ -59,7 +78,6 @@ class SocietyRunner:
             repair=self.repair,
         )
 
-        sink.emit("run_started", None, {"mode": self.mode, "incident_title": view["title"]})
         sink.emit(
             "contract_negotiated",
             None,
@@ -131,6 +149,13 @@ class SocietyRunner:
             metrics=metrics,
             budget=ledger.snapshot(),
         )
+
+    def _should_negotiate(self, override: bool | None) -> bool:
+        if override is not None:
+            return override
+        from boundedops.config import get_settings
+
+        return get_settings().enable_negotiation
 
     def _build_verdict(
         self, judge, risk_requires_approval: bool, contract: Contract, sink: RunSink
