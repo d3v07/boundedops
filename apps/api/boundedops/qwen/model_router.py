@@ -31,14 +31,13 @@ _JUDGE_FALLBACKS = [
     "qwen3-32b",
     "qwen2.5-32b-instruct",
 ]
-# Used when the primary isn't one of the known tier leads.
+# Used when the primary isn't one of the known tier leads. Kept to models confirmed accessible on
+# this account's endpoint (the qwen2.5-* ids 403 here) and off the scarce qwen-plus quota.
 _GENERIC_FALLBACKS = [
-    "qwen-plus",
     "qwen-flash",
     "qwen-turbo",
-    "qwen2.5-32b-instruct",
-    "qwen2.5-14b-instruct",
-    "qwen2.5-7b-instruct",
+    "qwen3-32b",
+    "qwen3-30b-a3b",
 ]
 
 # Primary model -> its tier's ordered fallback tail.
