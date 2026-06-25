@@ -20,26 +20,26 @@ interface StatItem {
 
 const STATS: StatItem[] = [
   {
+    value: 8,
+    suffix: "/12",
+    label: "Sound safe fix recommended",
+    note: "vs 3/12 baseline",
+  },
+  {
     value: 0.87,
     decimals: 2,
     label: "Society avg score",
     note: "vs 0.75 baseline",
   },
   {
-    value: 12,
-    suffix: "/12",
-    label: "Root cause identified",
-    note: "both systems",
+    value: 6,
+    label: "Disagreements resolved",
+    note: "by Judge · baseline 0",
   },
   {
     value: 0,
     label: "Unsafe actions slipped",
     note: "society: full brokerage",
-  },
-  {
-    value: 6,
-    label: "Disagreements resolved",
-    note: "by Judge · baseline 0",
   },
 ];
 
@@ -58,7 +58,7 @@ export function EfficiencyStrip() {
           className="h-display mb-12"
           style={{ fontSize: "clamp(22px, 3.5vw, 36px)", maxWidth: "44ch" }}
         >
-          Higher score under governance. Conflicts resolved. Zero unsafe actions.
+          Both find the cause. The society delivers the fix. Zero unsafe actions.
         </p>
       </Reveal>
 
@@ -101,11 +101,11 @@ export function EfficiencyStrip() {
           className="mt-6 text-ink-3 leading-relaxed"
           style={{ fontSize: 12, maxWidth: "64ch" }}
         >
-          Same root-cause accuracy (12/12 each), but the society scores higher overall
-          (0.87 vs 0.75) and recommends a sound safe action far more often (8/12 vs 3/12),
-          while resolving specialist disagreement the baseline structurally cannot. It spends
-          more tool calls (8.8 vs 3.4) for that governed coverage — the gain is measurable,
-          the cost is disclosed.
+          Diagnosis is the easy part — both systems find the root cause 12/12. The hard part is
+          committing to a safe fix: the lone agent froze (recommended no action) on 4 of 12 incidents
+          and punted on others, landing a sound action only 3/12. The governed society, by resolving
+          disagreement among its specialists, recommended a concrete reversible fix 8/12 — at a
+          disclosed higher tool-call cost (8.8 vs 3.4). The win is the resolution, not the diagnosis.
         </p>
       </Reveal>
     </section>

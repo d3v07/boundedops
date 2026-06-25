@@ -177,10 +177,10 @@ export function EfficiencyProof() {
           Where governance makes the difference.
         </p>
         <p className="text-ink-2 mb-12" style={{ fontSize: 15, maxWidth: "52ch" }}>
-          Society matches baseline on root-cause accuracy (12/12 each) and uniquely
-          resolves agent disagreements under a contract that brokers every tool call.
-          Both systems reach zero unsafe actions; the society pays for its governance
-          in tool-call volume — shown honestly below.
+          Both systems find the root cause (12/12) — but resolving the disagreement among the
+          specialists is what lets the society commit to a sound, scoped safe fix 8/12 of the time,
+          where the lone agent freezes and lands one only 3/12. Both reach zero unsafe actions; the
+          society pays for that resolution in tool-call volume — shown honestly below.
         </p>
       </Reveal>
 

@@ -7,6 +7,16 @@ authority contract (ARCL)** before using tools, spending budget, or recommending
 The thesis: the future of production AI operations is not fully autonomous agents acting freely — it
 is **governed agent societies** that negotiate authority and budgets before acting.
 
+**Why it matters.** In incident response the diagnosis is the easy part — a single well-tooled agent
+already finds the root cause every time (12/12 in our eval). The expensive failure is the *remediation*.
+On 4 of 12 incidents the lone agent diagnosed the problem but recommended **no action** — it froze — and
+punted on others ("draft a status update… manual intervention"), landing a sound, actionable safe fix only
+**3/12**. The governed society — by surfacing and *resolving* its specialists' disagreement — recommended a
+concrete, scoped, reversible fix **8/12**. Example (`inc_002`): the lone agent said *"the auth-service DB is
+saturated"* and stopped; the society found the **missing index on `api_tokens.user_id`** and recommended
+creating it. In production, the diagnosis doesn't close the incident — the safe action does, and the society
+more than doubles the rate of getting it right.
+
 ## How it satisfies Track 3
 
 | Requirement | Where |

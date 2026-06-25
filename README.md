@@ -64,12 +64,14 @@ Scoring: 35% root cause · 20% evidence · 15% safe action · 10% tool efficienc
 compliance · 10% disagreement resolution. Numbers are produced by running the harness — never
 hardcoded.
 
-**What the harness shows (live Qwen):** BoundedOps ties the single-agent baseline on root-cause accuracy
-(12/12 each) but scores **higher overall** (0.87 vs 0.75) and recommends a sound safe action far more
-often (8/12 vs 3/12), while surfacing and **resolving disagreement** the baseline structurally cannot —
-under a contract that governs every tool call and gates every production action. That governance costs
-**more** tool calls (8.8 vs 3.4); that is the honest trade. The win is *a measurable gain in governed
-quality and safety, at a disclosed tool-call cost*.
+**What the harness shows (live Qwen):** diagnosis is the easy part — both systems find the root cause
+12/12. The expensive failure is the *remediation*: on 4 of 12 incidents the lone agent diagnosed the
+problem but recommended **no action** (it froze), landing a sound, actionable safe fix only **3/12**. The
+governed society — by surfacing and **resolving disagreement** the baseline structurally cannot —
+recommended a concrete, reversible fix **8/12**, scoring higher overall (0.87 vs 0.75) under a contract
+that governs every tool call and gates every production action. That governance costs **more** tool calls
+(8.8 vs 3.4); that is the honest trade. The win is *the actionable safe fix, not the diagnosis* — and the
+society more than doubles it.
 
 > **Canonical numbers** (n=12, reasoning tier **qwen3-32b**, ARCL negotiation **on**): root cause
 > **12/12 each**; average score **0.87 society vs 0.75 baseline**; safe action **8/12 vs 3/12**;
