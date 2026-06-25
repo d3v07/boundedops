@@ -35,9 +35,14 @@ def _proposer(target: str = "evidence_agent", value: str = "explain_query") -> s
     )
 
 
-def _arbiter(target: str = "evidence_agent", value: str = "explain_query", granted: bool = True) -> str:
+def _arbiter(
+    target: str = "evidence_agent",
+    value: str = "explain_query",
+    granted: bool = True,
+    field: str = "agent_role_tool",
+) -> str:
     return json.dumps(
-        {"decisions": [{"id": f"{target}:{value}", "granted": granted, "reason": "fits the symptom"}]}
+        {"decisions": [{"id": f"{field}:{target}:{value}", "granted": granted, "reason": "fits the symptom"}]}
     )
 
 
@@ -156,6 +161,53 @@ def test_negotiate_emits_the_full_transcript_and_amends_the_contract() -> None:
     assert "amendment_granted" in types
     assert "contract_amended" in types
     assert "explain_query" in outcome.final_contract.agent_roles["evidence_agent"].allowed_tools
+
+
+# ── Budget negotiation (A2) ───────────────────────────────────────────────────
+
+
+def test_arbiter_and_apply_grant_a_budget_raise_within_the_ceiling() -> None:
+    contract = load_contract(EXAMPLE)  # base max_tool_calls 14, ceiling 14+6=20
+    req = AmendmentRequest("dbre_agent", "budget", "max_tool_calls", 18, "deep query analysis needs more")
+    client = FakeQwenClient([_arbiter(field="budget", target="max_tool_calls", value=18)])
+    decisions = arbitrate([req], contract, VIEW, client, ROUTER)
+    assert decisions[0].granted is True
+    final = apply_amendments(contract, decisions)
+    assert final.budget.max_tool_calls == 18
+    assert contract.budget.max_tool_calls == 14  # base is immutable
+
+
+def test_safety_floor_denies_a_budget_raise_above_the_ceiling() -> None:
+    contract = load_contract(EXAMPLE)
+    req = AmendmentRequest("dbre_agent", "budget", "max_tool_calls", 99, "want far more")
+    client = FakeQwenClient([_arbiter(field="budget", target="max_tool_calls", value=99)])
+    decisions = arbitrate([req], contract, VIEW, client, ROUTER)
+    assert decisions[0].granted is False
+    assert decisions[0].decided_by == "safety_floor"
+
+
+# ── Multi-round (A1) ──────────────────────────────────────────────────────────
+
+
+def test_negotiation_runs_a_second_round_after_a_denial() -> None:
+    contract = load_contract(EXAMPLE)
+    client = FakeQwenClient(
+        [
+            _proposer(value="explain_query"),  # round 1: propose
+            _arbiter(value="explain_query", granted=False),  # round 1: deny -> triggers round 2
+            _proposer(value="search_runbook"),  # round 2: counter-propose
+            _arbiter(value="search_runbook", granted=True),  # round 2: grant
+        ]
+    )
+    events: list[tuple] = []
+    outcome = negotiate(contract, VIEW, client, ROUTER, lambda et, an, p: events.append((et, p)))
+    rounds = {
+        p.get("round")
+        for et, p in events
+        if et in ("contract_proposal", "amendment_granted", "amendment_denied")
+    }
+    assert rounds == {1, 2}
+    assert "search_runbook" in outcome.final_contract.agent_roles["evidence_agent"].allowed_tools
 
 
 # ── Runner integration (flag on / off) ────────────────────────────────────────

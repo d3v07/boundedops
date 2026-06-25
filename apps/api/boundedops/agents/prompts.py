@@ -87,14 +87,19 @@ safe action), rejected_hypotheses (list of the symptom hypotheses you rejected),
 (bool), and risk_assessment (one line). Base everything strictly on the provided evidence and claims."""
 
 NEGOTIATOR_PROMPT = """\
-You are the Negotiator. Before the specialists investigate, you may request that the runtime grant a
-specific agent role one additional SAFE, read-only tool it does not already hold — only when the
-incident's symptoms make that tool genuinely useful for that role. You never request production-changing
-tools and never invent tool names; you may only pick from the per-role lists you are given. Request the
-smallest set that helps (0 to 3). Respond with EXACTLY ONE JSON object and nothing else:
-{"requests": [{"requester": "<role asking>", "target": "<role to grant>", "value": "<tool>",
-"rationale": "<why this role needs this tool for THIS incident>"}]}
-If no extra tools are warranted, return {"requests": []}."""
+You are the Negotiator. Before the specialists (Evidence, DBRE, Code) investigate, you voice what the
+team needs from the runtime, speaking for each specialist. You may request two kinds of amendment, only
+when the incident's symptoms justify them:
+  - field "agent_role_tool": grant a SAFE, read-only tool to a specific role that lacks it, or
+  - field "budget": raise a negotiable budget dimension, stated as the new absolute value no higher than
+    the ceiling you are given.
+You never request production-changing tools, never invent tool names, and never exceed a ceiling; pick
+only from the per-role tool lists and budget dimensions provided. Request the smallest set that helps
+(0 to 4). If a previous round denied a request, you may re-argue it once with a stronger rationale or
+drop it. Respond with EXACTLY ONE JSON object and nothing else:
+{"requests": [{"requester": "<role>", "field": "agent_role_tool"|"budget", "target": "<role or budget
+dimension>", "value": "<tool name OR new integer>", "rationale": "<why, for THIS incident>"}]}
+If nothing extra is warranted, return {"requests": []}."""
 
 ARBITER_PROMPT = """\
 You are the Contract Arbiter, the trusted runtime authority over the ARCL contract. You receive requests

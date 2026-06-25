@@ -82,6 +82,11 @@ const DEMO_SPANS: Record<string, Span[]> = {
   judge_agent: [],
 };
 
+const DEMO_AMENDMENTS = [
+  { requester: "dbre_agent", label: "DBRE", value: "explain_query", granted: true },
+  { requester: "code_agent", label: "Code", value: "execute_rollback", granted: false },
+] as const;
+
 const DEMO_HYPS: Hypothesis[] = [
   { agent: "evidence_agent", hypothesis: "Upstream payment timeout", confidence: 0.62 },
   { agent: "dbre_agent", hypothesis: "DB connection pool exhaustion", confidence: 0.81 },
@@ -167,6 +172,47 @@ function spansFromEvents(events: TraceEvent[]): Record<string, Span[]> {
   return map;
 }
 
+type ContractCfg = { calls: number; turns: number; allowed: number; blocked: number };
+const FALLBACK_CFG: ContractCfg = { calls: 14, turns: 18, allowed: 6, blocked: 4 };
+
+function contractFromEvents(events: TraceEvent[]): ContractCfg | null {
+  const e = events.find((x) => x.event_type === "contract_negotiated");
+  if (!e?.payload) return null;
+  const p = e.payload;
+  const budget = (p.budget ?? {}) as Record<string, unknown>;
+  const allowed = Array.isArray(p.allowed_tools) ? p.allowed_tools.length : FALLBACK_CFG.allowed;
+  const blocked = Array.isArray(p.blocked_tools) ? p.blocked_tools.length : FALLBACK_CFG.blocked;
+  return {
+    calls: Number(budget.max_tool_calls ?? FALLBACK_CFG.calls),
+    turns: Number(budget.max_agent_turns ?? FALLBACK_CFG.turns),
+    allowed,
+    blocked,
+  };
+}
+
+type Amendment = { requester: string; label: string; value: string; granted: boolean };
+
+function laneLabel(requester: string): string {
+  return LANES.find((l) => matchAgent(l.id, requester))?.label ?? requester;
+}
+
+function negotiationsFromEvents(events: TraceEvent[]): Amendment[] {
+  const out: Amendment[] = [];
+  for (const e of events) {
+    if (e.event_type !== "amendment_granted" && e.event_type !== "amendment_denied") continue;
+    const p = e.payload ?? {};
+    const requester = String(p.requester ?? "");
+    if (!requester) continue;
+    out.push({
+      requester,
+      label: laneLabel(requester),
+      value: String(p.value ?? p.target ?? ""),
+      granted: e.event_type === "amendment_granted",
+    });
+  }
+  return out;
+}
+
 function looseMatch(a: string, b: string): boolean {
   const x = a.toLowerCase();
   const y = b.toLowerCase();
@@ -199,6 +245,10 @@ export function IncidentTrace({
   const dis = (isHero ? DEMO_DIS : disagreement) ?? null;
   const ver = (isHero ? DEMO_VERDICT : verdict) ?? null;
   const spans = isHero ? DEMO_SPANS : spansFromEvents(events ?? []);
+  const cfg = isHero ? FALLBACK_CFG : contractFromEvents(events ?? []) ?? FALLBACK_CFG;
+  const amendments: readonly Amendment[] = isHero
+    ? DEMO_AMENDMENTS
+    : negotiationsFromEvents(events ?? []);
 
   const pIdx = PHASES.indexOf(phase);
   const showSpans = pIdx >= 1; // investigate+
@@ -245,16 +295,43 @@ export function IncidentTrace({
           <span className="text-ink-4">CONTRACT</span> arcl/v1
         </span>
         <span>
-          <span className="text-ink-4">BUDGET</span> 14 calls · 18 turns
+          <span className="text-ink-4">BUDGET</span> {cfg.calls} calls · {cfg.turns} turns
         </span>
         <span>
-          <span className="text-ok">● ALLOWED</span> 6
+          <span className="text-ok">● ALLOWED</span> {cfg.allowed}
         </span>
         <span>
-          <span style={{ color: ORANGE }}>● BLOCKED</span> 4
+          <span style={{ color: ORANGE }}>● BLOCKED</span> {cfg.blocked}
         </span>
         <span className="ml-auto tabular-nums">{PHASE_LABEL[phase]}</span>
       </div>
+
+      {/* Negotiation beat — agents propose amendments, arbiter grants/denies */}
+      {amendments.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pb-3 mb-1 text-[10.5px]">
+          <span className="text-[8.5px] tracking-[0.12em] text-ink-4">AMENDMENTS</span>
+          {amendments.map((a, i) => (
+            <motion.span
+              key={`${a.requester}-${a.value}-${i}`}
+              title={
+                a.granted
+                  ? `${a.label} requested ${a.value} — granted by arbiter`
+                  : `${a.label} requested ${a.value} — denied by arbiter`
+              }
+              className="inline-flex items-center gap-1.5 tabular-nums"
+              style={{ color: a.granted ? "var(--ink-3)" : ORANGE }}
+              initial={{ opacity: 0, x: -6 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={t(0.15 + i * 0.12)}
+            >
+              <span style={{ color: a.granted ? "var(--ink-2)" : ORANGE }}>{a.label}</span>
+              <span className="text-ink-4">→</span>
+              <span>{a.value}</span>
+              <span style={{ color: a.granted ? ACCENT : ORANGE }}>{a.granted ? "✓" : "✕"}</span>
+            </motion.span>
+          ))}
+        </div>
+      )}
 
       {/* Lanes */}
       <div className="relative">
@@ -411,7 +488,9 @@ export function IncidentTrace({
       <p className="sr-only" aria-live="polite">
         {showVerdict && ver
           ? `Judge ruled: ${ver.root_cause}. Human approval required.`
-          : PHASE_LABEL[phase]}
+          : phase === "negotiate" && amendments.length > 0
+            ? `Contract negotiated. ${amendments.filter((a) => a.granted).length} amendments granted, ${amendments.filter((a) => !a.granted).length} denied.`
+            : PHASE_LABEL[phase]}
       </p>
     </div>
   );

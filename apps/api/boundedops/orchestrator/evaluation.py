@@ -46,11 +46,15 @@ def run_incident(mode: str, client, incident: dict, *, router=None, repair=None)
 
 
 def score_result(incident_id: str, mode: str, result, contract, gold_entry: dict) -> dict:
+    # Score tool efficiency against the contract the run actually operated under: if a society run
+    # negotiated a larger budget, that negotiated cap is the fair denominator, not the base envelope.
+    final_budget = (result.contract_json or {}).get("budget") or {}
+    max_tool_calls = int(final_budget.get("max_tool_calls", contract.budget.max_tool_calls))
     comp = score_components(
         result.verdict or {},
         result.metrics,
         gold_entry,
-        max_tool_calls=contract.budget.max_tool_calls,
+        max_tool_calls=max_tool_calls,
     )
     return {
         "incident_id": incident_id,
