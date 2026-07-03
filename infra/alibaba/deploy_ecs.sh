@@ -51,6 +51,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now boundedops-api
 
 echo ">> Installing nginx reverse proxy"
+sudo rm -f /etc/nginx/sites-enabled/default
 sudo cp "${APP_DIR}/infra/alibaba/nginx.conf" /etc/nginx/conf.d/boundedops.conf
 sudo nginx -t
 sudo systemctl reload nginx
