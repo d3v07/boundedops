@@ -1,11 +1,24 @@
 # Alibaba Cloud Deployment Proof
 
-**Deployment status: PENDING — the backend is not yet running on a live ECS instance.**
-The Alibaba Cloud dependency is real in two places today (Qwen Cloud is called on every agent turn,
-and the deploy automation targets ECS), but no instance is currently provisioned. The runbook and
-checklist below are what the maintainer runs to stand it up and capture proof. Bracketed fields
-(`[…]`) are filled in *after* deploying — they are not pre-filled because they reference a live,
-account-owned instance.
+**Deployment status: LIVE.** The backend runs on a live Alibaba Cloud ECS instance and is reachable
+over the public internet.
+
+- **Region / instance:** US (Virginia) / `i-0xi9194vapsjkovwtt99`
+- **Public endpoint:** `http://47.85.30.140`
+- **Health check:**
+
+  ```
+  $ curl http://47.85.30.140/api/health
+  {"status":"ok","service":"boundedops"}
+  ```
+
+- **Deployed via:** `infra/alibaba/deploy_ecs.sh` (systemd unit `boundedops-api`, unprivileged
+  `boundedops` service user, nginx reverse proxy on port 80 → uvicorn on `127.0.0.1:8000`).
+- **Qwen Cloud:** `DASHSCOPE_API_KEY` is set on the instance; every agent turn and negotiation step
+  calls `dashscope-intl.aliyuncs.com` from this box.
+
+The runbook and checklist below are the reference steps used to stand this up (kept for anyone
+redeploying to a fresh instance).
 
 ## 1. Qwen Cloud usage (live today, code-file links)
 
@@ -70,15 +83,14 @@ Expected health response once deployed:
 
 ## 4. Evidence to capture after deploying (checklist)
 
-Fill these in and drop the screenshots under `docs/diagrams/` once the instance is live:
-
-- [ ] **Region / instance ID:** `[REGION e.g. cn-hangzhou] / [INSTANCE_ID e.g. i-xxxxxxxx]`
-- [ ] **Public endpoint:** `http://[ECS_PUBLIC_IP]`
+- [x] **Region / instance ID:** US (Virginia) / `i-0xi9194vapsjkovwtt99`
+- [x] **Public endpoint:** `http://47.85.30.140`
 - [ ] **ECS console screenshot** → `docs/diagrams/ecs-console.png` (instance shown Running in the
       Alibaba Cloud console).
 - [ ] **`systemctl status boundedops-api`** active/running (paste output or screenshot).
-- [ ] **Live `/api/health`** from outside the box → `docs/diagrams/health-curl.png`
-      (`curl http://[ECS_PUBLIC_IP]/api/health` returning `{"status":"ok","service":"boundedops"}`).
+- [x] **Live `/api/health`** from outside the box — `curl http://47.85.30.140/api/health` returns
+      `{"status":"ok","service":"boundedops"}`. Screenshot/recording for submission →
+      `docs/diagrams/health-curl.png`.
 - [ ] **Qwen round-trip:** trigger one society run on the instance and confirm it completes against
       Qwen Cloud (events/verdict appear), proving the `DASHSCOPE_API_KEY` path works end-to-end.
 
