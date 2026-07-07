@@ -15,12 +15,9 @@ import { listRuns } from "@/lib/api";
 
 const ease = [0.22, 0.7, 0.25, 1] as [number, number, number, number];
 
-// Fallback id keeps the CTA valid before the latest society run resolves.
-const FALLBACK_RUN_ID = "run_c7c64202578b";
-
 export function FinalCta() {
   const reduced = useReducedMotion() ?? false;
-  const [societyRunId, setSocietyRunId] = useState(FALLBACK_RUN_ID);
+  const [societyRunId, setSocietyRunId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +35,10 @@ export function FinalCta() {
       .catch(() => null);
     return () => { cancelled = true; };
   }, []);
+
+  const negotiationHref = societyRunId
+    ? `/runs/${societyRunId}/society`
+    : "/incidents/inc_checkout_001";
 
   return (
     <section
@@ -87,9 +88,18 @@ export function FinalCta() {
 
           <Reveal delay={0.14}>
             <p className="text-ink-2 mb-10 leading-relaxed" style={{ fontSize: 15, maxWidth: "46ch" }}>
-              Open run <span className="font-mono">{societyRunId.slice(0, 14)}</span> — the full
-              society view: contract signed, tools brokered, disagreement detected,
-              Judge ruling, human approval gate.
+              {societyRunId ? (
+                <>
+                  Open run <span className="font-mono">{societyRunId.slice(0, 14)}</span> — the full
+                  society view: contract signed, tools brokered, disagreement detected,
+                  Judge ruling, human approval gate.
+                </>
+              ) : (
+                <>
+                  Start a fresh checkout incident run to watch the contract, Tool Broker,
+                  agent disagreement, Judge ruling, and human approval gate.
+                </>
+              )}
             </p>
           </Reveal>
 
@@ -102,10 +112,10 @@ export function FinalCta() {
           >
             <MagneticButton>
               <Link
-                href={`/runs/${societyRunId}/society`}
+                href={negotiationHref}
                 className="inline-flex items-center gap-1.5 bg-accent text-white rounded px-6 py-3 text-sm font-medium hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-opacity"
               >
-                Watch a negotiation <span aria-hidden="true">→</span>
+                {societyRunId ? "Watch a negotiation" : "Start a fresh run"} <span aria-hidden="true">→</span>
               </Link>
             </MagneticButton>
 

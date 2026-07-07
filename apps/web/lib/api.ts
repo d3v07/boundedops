@@ -15,7 +15,8 @@ import type {
 } from "@/types";
 
 const API_BASE =
-  process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_BASE ??
+  (process.env.NODE_ENV === "production" ? "" : "http://localhost:8000");
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const { headers: initHeaders, ...rest } = init ?? {};

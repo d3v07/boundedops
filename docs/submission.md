@@ -29,7 +29,7 @@ more than doubles the rate of getting it right.
 | Measurable gain over single-agent baseline | n=12: **+0.12 avg score** (0.87 vs 0.75), **+5 sound safe-actions** (8 vs 3), **+6 resolved disagreements** (6 vs 0) — at a disclosed higher tool-call cost (8.8 vs 3.4): the society trades tool budget for governed quality + conflict resolution (`evals/`, `docs/scoring_map.md`) |
 | Strong Qwen Cloud usage | `qwen/` client + 3-tier model router with per-model quota fallback (qwen-flash / qwen3-32b / qwen-max); every agent turn **and** negotiation step hits Qwen Cloud |
 | Alibaba Cloud backend deployment readiness | `infra/alibaba/` + `docs/ALIBABA_CLOUD_PROOF.md` |
-| Clear architecture and documentation | `docs/architecture.md`, this file, README |
+| Clear architecture and documentation | `README.md`, `docs/JUDGING_GUIDE.md`, `docs/architecture.md`, this file |
 | Production-style safety boundaries | Tool Broker + human-approval gate; unsafe actions blocked and logged |
 
 ## Submission checklist
@@ -39,12 +39,14 @@ more than doubles the rate of getting it right.
 | Public GitHub repo | Repo named `boundedops`, MIT license, full setup docs |
 | Qwen Cloud usage | Qwen client, model router, structured outputs, JSON repair |
 | Alibaba Cloud deployment proof | Backend on ECS + `ALIBABA_CLOUD_PROOF.md` with code-file link |
-| Architecture diagram | `docs/architecture.md` (Qwen Cloud ↔ backend ↔ DB ↔ frontend) |
+| Architecture diagram | `docs/diagrams/boundedops-architecture-final.png` (Qwen Cloud ↔ backend ↔ DB ↔ frontend) |
 | Demo video | Under 3 minutes — see `docs/demo_script.md` |
 | Track selection | Track 3: Agent Society |
 | Eval results | Baseline vs society JSON committed and shown in `/evals` |
 | Documentation | README, `scoring_map.md`, `demo_script.md`, `ALIBABA_CLOUD_PROOF.md` |
 | Optional blog | Build-progress post for bonus-prize eligibility |
+
+For the judging-criteria map, see [`docs/JUDGING_GUIDE.md`](JUDGING_GUIDE.md).
 
 ## Do not submit until these pass
 

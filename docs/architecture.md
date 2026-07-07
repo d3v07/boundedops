@@ -12,9 +12,12 @@ Incident → ARCL Contract → Orchestrator → Agent Society → Tool Broker �
 
 ## System diagram
 
-A hand-authored, white-background version of the diagram below lives at
-[diagrams/architecture.svg](diagrams/architecture.svg) — it foregrounds the Tool Broker as the single
-choke point and shows the baseline + evaluation as a parallel lane.
+The Devpost-ready architecture diagram lives at
+[diagrams/boundedops-architecture-final.png](diagrams/boundedops-architecture-final.png). It shows the
+public frontend, Alibaba Cloud ECS backend, Qwen Cloud / DashScope model provider, Qwen-backed agent
+society, ARCL contract layer, Tool Broker choke point, SQLite run/eval store, approval gate, and
+baseline evaluation harness. A simpler hand-authored SVG also lives at
+[diagrams/architecture.svg](diagrams/architecture.svg).
 
 ```mermaid
 flowchart TD

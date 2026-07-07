@@ -1,6 +1,10 @@
 # Diagrams
 
-- **Architecture diagram (SVG)** — [architecture.svg](architecture.svg) is the hand-authored,
+- **Devpost architecture diagram (PNG)** — [boundedops-architecture-final.png](boundedops-architecture-final.png)
+  is the recommended upload: a clean cloud/system diagram showing Qwen Cloud, Alibaba ECS, the
+  Qwen-backed agent society, ARCL, Tool Broker, SQLite store, eval harness, approval gate, and blocked
+  rollback.
+- **Architecture diagram (SVG)** — [architecture.svg](architecture.svg) is the older hand-authored,
   white-background system diagram: Incident → ARCL contract → Orchestrator → the six agents, which
   *propose* every tool call to the Tool Broker choke point (the broker enforces the contract + budget
   and executes), then disagreement detection → Judge verdict → human approval gate → staged

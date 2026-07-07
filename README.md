@@ -5,6 +5,52 @@ contract (ARCL) before using tools, spending budget, or recommending production 
 
 Qwen Cloud Global AI Hackathon — **Track 3: Agent Society**.
 
+## Judge quick links
+
+| Surface | Link / proof |
+|---|---|
+| Live demo | [https://web-amber-mu-76.vercel.app](https://web-amber-mu-76.vercel.app) |
+| Alibaba Cloud backend | [http://47.85.30.140/api/health](http://47.85.30.140/api/health) |
+| Alibaba deployment code | [`infra/alibaba/deploy_ecs.sh`](infra/alibaba/deploy_ecs.sh) |
+| Architecture diagram | [`docs/diagrams/boundedops-architecture-final.png`](docs/diagrams/boundedops-architecture-final.png) |
+| Judging guide | [`docs/JUDGING_GUIDE.md`](docs/JUDGING_GUIDE.md) |
+| Rubric scorecard | [`docs/RUBRIC_SCORECARD.md`](docs/RUBRIC_SCORECARD.md) |
+| Scoring map | [`docs/scoring_map.md`](docs/scoring_map.md) |
+| Canonical eval JSON | [`evals/results/comparison_summary.json`](evals/results/comparison_summary.json) |
+| Demo script | [`docs/demo_script.md`](docs/demo_script.md) |
+
+## Why this should score well
+
+BoundedOps is built around the core Track 3 question: **what changes when agents become a society
+instead of one autonomous worker?** The answer here is not more chat. It is a governed runtime where
+specialist Qwen-backed agents divide the incident, negotiate authority, disagree, resolve conflict, and
+can only act through an enforced contract.
+
+| Judging criterion | Evidence in this repo |
+|---|---|
+| **Innovation & AI Creativity (30%)** | ARCL, a custom resource+authority contract language; real Qwen-backed negotiation; Arbiter grant/deny loop; Judge conflict resolution; structured Qwen outputs with JSON repair and model routing. |
+| **Technical Depth & Engineering (30%)** | Modular FastAPI backend, contract parser/validator/enforcer, Tool Broker choke point, Budget Ledger, event-sourced run trace, repository persistence, deterministic tests (`255 passed`), baseline evaluator. |
+| **Problem Value & Impact (25%)** | Incident response is safety-sensitive: the system blocks broad rollback authority, requires human approval, and still improves safe-action quality over a single-agent baseline. |
+| **Presentation & Documentation (15%)** | Live run theater, architecture diagram, scoring map, demo script, Alibaba Cloud deployment proof, reproducible benchmark commands. |
+
+## What is technically novel
+
+- **ARCL contract layer:** agents negotiate resource and authority before using tools or recommending
+  production action. See [`apps/api/boundedops/contracts/`](apps/api/boundedops/contracts/).
+- **Tool Broker as mandatory choke point:** agents never call tools directly. Every request is checked
+  against contract grants, budget, and safety policy, then logged. See
+  [`apps/api/boundedops/tools/broker.py`](apps/api/boundedops/tools/broker.py).
+- **Qwen-backed agent society:** Commander, Evidence, DBRE, Code, Risk, and Judge are role-scoped
+  agents routed through Qwen Cloud / DashScope. See
+  [`apps/api/boundedops/agents/`](apps/api/boundedops/agents/) and
+  [`apps/api/boundedops/qwen/`](apps/api/boundedops/qwen/).
+- **Real negotiation, not a static policy file:** the Negotiator proposes safe tool/budget amendments;
+  the Arbiter uses Qwen plus a deterministic safety floor to grant or deny; granted amendments are
+  applied and re-validated. See [`apps/api/boundedops/contracts/negotiation.py`](apps/api/boundedops/contracts/negotiation.py).
+- **Measured society-vs-baseline harness:** same incidents, same scoring rubric, one-agent baseline vs
+  governed society. See [`evals/`](evals/) and
+  [`apps/api/boundedops/orchestrator/baseline.py`](apps/api/boundedops/orchestrator/baseline.py).
+
 ## Why
 
 Modern incident response is not only a reasoning problem; it is a control problem. A normal AI agent
@@ -39,7 +85,8 @@ Incident → ARCL Contract → Orchestrator → Agent Society → Tool Broker �
 4. An **evaluation harness** proves the society beats a single-agent baseline on the same incidents.
 
 See [docs/architecture.md](docs/architecture.md) for the full control path, and
-[docs/diagrams/architecture.svg](docs/diagrams/architecture.svg) for the system diagram.
+[docs/diagrams/boundedops-architecture-final.png](docs/diagrams/boundedops-architecture-final.png)
+for the Devpost-ready system diagram.
 
 ## Agent society
 
@@ -78,9 +125,26 @@ society more than doubles it.
 > disagreements resolved **6 vs 0**; unsafe actions **0 vs 0**; tool calls **8.8 society vs 3.4
 > baseline**. Full table in [docs/scoring_map.md](docs/scoring_map.md).
 
+## Alibaba Cloud deployment
+
+The backend is deployed on an Alibaba Cloud ECS instance and served through nginx:
+
+```bash
+curl http://47.85.30.140/api/health
+# {"status":"ok","service":"boundedops"}
+```
+
+Deployment artifacts:
+
+- [`infra/alibaba/deploy_ecs.sh`](infra/alibaba/deploy_ecs.sh) provisions the ECS backend.
+- [`infra/alibaba/boundedops-api.service`](infra/alibaba/boundedops-api.service) runs FastAPI under systemd.
+- [`infra/alibaba/nginx.conf`](infra/alibaba/nginx.conf) exposes `/api/*` through nginx.
+- [`docs/ALIBABA_CLOUD_PROOF.md`](docs/ALIBABA_CLOUD_PROOF.md) records the deployment proof.
+
 ## Documentation
 
-- [Architecture](docs/architecture.md) ([diagram](docs/diagrams/architecture.svg)) ·
+- [Rubric scorecard](docs/RUBRIC_SCORECARD.md) · [Judging guide](docs/JUDGING_GUIDE.md) ·
+  [Architecture](docs/architecture.md) ([diagram](docs/diagrams/boundedops-architecture-final.png)) ·
   [Scoring map](docs/scoring_map.md) · [Demo script](docs/demo_script.md) ·
   [Submission](docs/submission.md) · [Alibaba Cloud proof](docs/ALIBABA_CLOUD_PROOF.md)
 

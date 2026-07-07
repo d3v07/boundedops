@@ -14,6 +14,7 @@ import {
 } from "@/components";
 import { HypothesisBoard } from "@/components/HypothesisBoard";
 import { IncidentTrace } from "@/components/IncidentTrace";
+import { isRunNotFoundError, RunNotFoundState } from "@/components/RunNotFoundState";
 import type { Run, RunEvent, DisagreementPayload, Verdict } from "@/types";
 
 function asDisagreementPayload(p: Record<string, unknown>): DisagreementPayload | null {
@@ -106,7 +107,13 @@ export default function RunSocietyPage() {
       <Tabs tabs={tabs} className="mb-12" />
 
       {loading && <LoadingState label="Loading society events…" rows={5} />}
-      {error && <ErrorState message={error} />}
+      {error && (
+        isRunNotFoundError(error) ? (
+          <RunNotFoundState runId={runId} />
+        ) : (
+          <ErrorState message={error} />
+        )
+      )}
 
       {!loading && !error && events.length === 0 && (
         <EmptyState

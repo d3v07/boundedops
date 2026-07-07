@@ -34,6 +34,7 @@ import {
 import { IncidentTrace } from "@/components/IncidentTrace";
 import { ApprovalGate } from "@/components/ApprovalGate";
 import { RolloutPanel } from "@/components/RolloutPanel";
+import { isRunNotFoundError, RunNotFoundState } from "@/components/RunNotFoundState";
 
 // ── Payload narrowers ────────────────────────────────────────────────────────
 
@@ -171,7 +172,11 @@ export default function RunPage() {
   if (error) {
     return (
       <div className="mx-auto max-w-wide px-5 sm:px-8 py-10">
-        <ErrorState message={error} />
+        {isRunNotFoundError(error) ? (
+          <RunNotFoundState runId={runId} />
+        ) : (
+          <ErrorState message={error} />
+        )}
       </div>
     );
   }

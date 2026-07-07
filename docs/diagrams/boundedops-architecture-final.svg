@@ -1,0 +1,280 @@
+<svg viewBox="0 0 1800 1200" xmlns="http://www.w3.org/2000/svg" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+  <title>BoundedOps cloud architecture</title>
+  <desc>Clean C4 and cloud architecture diagram for BoundedOps: Qwen-backed multi-agent incident response on Alibaba Cloud ECS with ARCL contract governance, Tool Broker enforcement, persistence, evaluation, and human approval gates.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#263445"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#008575"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#d95f02"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#d92d20"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#101828" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbfcfd"/>
+      <stop offset="100%" stop-color="#f6f9fb"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#edf2f7" stroke-width="1"/>
+    </pattern>
+    <style>
+      .title { font-size: 44px; font-weight: 820; fill: #101828; letter-spacing: 0; }
+      .subtitle { font-size: 19px; font-weight: 500; fill: #475467; }
+      .boundary { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2.2; filter: url(#shadow); }
+      .boundarySoft { fill: #f8fafc; stroke: #d0d5dd; stroke-width: 1.8; }
+      .tile { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.8; filter: url(#shadow); }
+      .tileTeal { fill: #f0fdfa; stroke: #008575; stroke-width: 2.2; filter: url(#shadow); }
+      .tileOrange { fill: #fff7ed; stroke: #d95f02; stroke-width: 2.2; filter: url(#shadow); }
+      .tileRed { fill: #fff1f0; stroke: #d92d20; stroke-width: 2.2; filter: url(#shadow); }
+      .tileGreen { fill: #ecfdf3; stroke: #12b76a; stroke-width: 2.0; filter: url(#shadow); }
+      .h { font-size: 22px; font-weight: 800; fill: #101828; }
+      .h2 { font-size: 18px; font-weight: 800; fill: #101828; }
+      .section { font-size: 15px; font-weight: 850; fill: #344054; letter-spacing: .10em; }
+      .p { font-size: 14px; font-weight: 550; fill: #475467; }
+      .s { font-size: 12px; font-weight: 650; fill: #667085; }
+      .tiny { font-size: 11px; font-weight: 750; fill: #667085; }
+      .mono { font-family: SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace; }
+      .edge { fill: none; stroke: #263445; stroke-width: 2.5; marker-end: url(#arrow); }
+      .edgeTeal { fill: none; stroke: #008575; stroke-width: 2.7; marker-end: url(#arrow-teal); }
+      .edgeOrange { fill: none; stroke: #d95f02; stroke-width: 2.8; marker-end: url(#arrow-orange); }
+      .edgeRed { fill: none; stroke: #d92d20; stroke-width: 2.8; marker-end: url(#arrow-red); }
+      .dash { stroke-dasharray: 8 8; }
+      .label { font-size: 12px; font-weight: 850; fill: #344054; }
+      .labelTeal { font-size: 12px; font-weight: 850; fill: #00796b; }
+      .labelOrange { font-size: 12px; font-weight: 850; fill: #c2410c; }
+      .labelRed { font-size: 12px; font-weight: 850; fill: #b42318; }
+      .badge { font-size: 11px; font-weight: 850; fill: #ffffff; letter-spacing: .05em; }
+      .icon { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1200" fill="url(#bg)"/>
+  <rect width="1800" height="1200" fill="url(#grid)" opacity=".85"/>
+
+  <!-- Header -->
+  <g transform="translate(64 46)">
+    <rect x="0" y="0" width="58" height="58" rx="13" fill="#101828"/>
+    <path d="M 13 14 H 31 V 28 H 13 Z M 36 14 H 46 V 45 H 28 V 32 H 36 Z M 13 34 H 25 V 45 H 13 Z" fill="#ffffff"/>
+    <rect x="44" y="44" width="9" height="9" rx="2" fill="#f97316"/>
+    <text x="78" y="38" class="title">BoundedOps Cloud Architecture</text>
+    <text x="80" y="72" class="subtitle">Qwen-backed agent society, ARCL authority contract, brokered tool execution, human-gated rollout, and baseline evaluation.</text>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(64 142)">
+    <rect x="0" y="0" width="1672" height="46" rx="12" fill="#ffffff" stroke="#d0d5dd"/>
+    <circle cx="34" cy="23" r="9" fill="#f0fdfa" stroke="#008575" stroke-width="2"/>
+    <text x="54" y="28" class="s">Qwen-backed reasoning</text>
+    <circle cx="248" cy="23" r="9" fill="#fff7ed" stroke="#d95f02" stroke-width="2"/>
+    <text x="268" y="28" class="s">Governance and enforcement</text>
+    <circle cx="532" cy="23" r="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="552" y="28" class="s">Application and storage</text>
+    <line x1="780" y1="23" x2="834" y2="23" class="edge"/>
+    <text x="846" y="28" class="s">REST or data flow</text>
+    <line x1="1048" y1="23" x2="1102" y2="23" class="edgeOrange"/>
+    <text x="1114" y="28" class="s">Brokered request</text>
+    <line x1="1338" y1="23" x2="1392" y2="23" class="edgeTeal dash"/>
+    <text x="1404" y="28" class="s">DashScope model call</text>
+  </g>
+
+  <!-- Public tier -->
+  <g transform="translate(64 232)">
+    <rect x="0" y="0" width="280" height="126" rx="14" class="tile"/>
+    <rect x="24" y="24" width="54" height="54" rx="9" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+    <circle cx="51" cy="43" r="11" class="icon" stroke="#f97316"/>
+    <path d="M 32 70 C 38 58 64 58 70 70" class="icon" stroke="#f97316"/>
+    <text x="98" y="45" class="h2">Judges / Operators</text>
+    <text x="98" y="72" class="p">open the public demo</text>
+    <text x="98" y="96" class="s mono">Devpost viewer</text>
+  </g>
+
+  <g transform="translate(418 216)">
+    <rect x="0" y="0" width="348" height="158" rx="14" class="tileTeal"/>
+    <rect x="26" y="26" width="62" height="62" rx="10" fill="#ecfeff" stroke="#008575" stroke-width="2"/>
+    <rect x="42" y="42" width="30" height="22" rx="3" class="icon" stroke="#008575"/>
+    <line x1="38" y1="72" x2="76" y2="72" class="icon" stroke="#008575"/>
+    <text x="110" y="47" class="h">Next.js Frontend</text>
+    <text x="110" y="76" class="p">Vercel-hosted demo UI</text>
+    <text x="110" y="104" class="s mono">Dashboard / Runs / Evals</text>
+    <rect x="110" y="124" width="202" height="22" rx="11" fill="#ccfbf1"/>
+    <text x="211" y="140" class="tiny" text-anchor="middle">renders run theater</text>
+  </g>
+
+  <g transform="translate(1366 216)">
+    <rect x="0" y="0" width="370" height="158" rx="14" class="tileTeal"/>
+    <rect x="26" y="26" width="62" height="62" rx="10" fill="#ecfeff" stroke="#008575" stroke-width="2"/>
+    <path d="M 42 67 C 34 51 45 38 60 41 C 66 28 82 31 84 46 C 99 44 106 62 94 72 H 44" class="icon" stroke="#008575"/>
+    <text x="110" y="46" font-size="20" font-weight="800" fill="#101828">Qwen Cloud / DashScope</text>
+    <text x="110" y="75" class="p">Alibaba Cloud Model Studio</text>
+    <text x="110" y="103" class="s mono">agent turns / negotiation / verdicts</text>
+    <rect x="110" y="124" width="228" height="22" rx="11" fill="#ccfbf1"/>
+    <text x="224" y="140" class="tiny" text-anchor="middle">all agents are Qwen-backed</text>
+  </g>
+
+  <path d="M 344 295 L 414 295" class="edge"/>
+  <text x="356" y="280" class="label">browser</text>
+
+  <!-- Alibaba boundary -->
+  <g transform="translate(64 428)">
+    <rect x="0" y="0" width="1672" height="604" rx="20" class="boundary"/>
+    <text x="28" y="40" class="section">ALIBABA CLOUD ECS DEPLOYMENT</text>
+    <text x="1460" y="40" class="s mono">backend health: /api/health</text>
+
+    <!-- ECS backend -->
+    <rect x="28" y="70" width="1188" height="430" rx="18" fill="#fffaf5" stroke="#ff9900" stroke-width="2.4"/>
+    <text x="56" y="106" class="section">ECS INSTANCE: FASTAPI BACKEND</text>
+
+    <!-- API strip -->
+    <g transform="translate(58 138)">
+      <rect x="0" y="0" width="250" height="96" rx="12" class="tile"/>
+      <rect x="18" y="22" width="44" height="44" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+      <path d="M 30 35 H 50 M 30 47 H 50 M 30 59 H 44" class="icon" stroke="#f97316"/>
+      <text x="82" y="37" class="h2">nginx + API</text>
+      <text x="82" y="63" class="p">REST routes</text>
+      <text x="82" y="84" class="s mono">/runs /evals</text>
+    </g>
+
+    <g transform="translate(372 138)">
+      <rect x="0" y="0" width="250" height="96" rx="12" class="tile"/>
+      <rect x="18" y="22" width="44" height="44" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+      <circle cx="40" cy="44" r="14" class="icon" stroke="#f97316"/>
+      <path d="M 40 30 V 45 L 52 55" class="icon" stroke="#f97316"/>
+      <text x="82" y="37" class="h2">Orchestrator</text>
+      <text x="82" y="63" class="p">run lifecycle</text>
+      <text x="82" y="84" class="s mono">runner.py</text>
+    </g>
+
+    <g transform="translate(686 138)">
+      <rect x="0" y="0" width="270" height="96" rx="12" class="tileTeal"/>
+      <rect x="18" y="22" width="44" height="44" rx="8" fill="#ecfeff" stroke="#008575" stroke-width="2"/>
+      <path d="M 30 35 H 52 M 30 45 H 52 M 30 55 H 52" class="icon" stroke="#008575"/>
+      <text x="82" y="37" class="h2">Qwen Model Router</text>
+      <text x="82" y="63" class="p">selects model by role</text>
+      <text x="82" y="84" class="s mono">qwen/ client + repair</text>
+    </g>
+
+    <!-- Runtime row -->
+    <rect x="58" y="282" width="1128" height="188" rx="16" class="boundarySoft"/>
+    <text x="84" y="314" class="section">GOVERNED AGENT RUNTIME</text>
+
+    <g transform="translate(88 340)">
+      <rect x="0" y="0" width="292" height="106" rx="12" class="tileTeal"/>
+      <text x="146" y="30" class="h2" text-anchor="middle">Qwen-Backed Agent Society</text>
+      <text x="146" y="54" class="p" text-anchor="middle">six roles, dialogue, disagreement</text>
+      <text x="146" y="82" class="s" text-anchor="middle">Commander / Evidence / DBRE</text>
+      <text x="146" y="100" class="s" text-anchor="middle">Code / Risk / Judge</text>
+    </g>
+
+    <g transform="translate(430 340)">
+      <rect x="0" y="0" width="292" height="106" rx="12" class="tileOrange"/>
+      <text x="146" y="30" class="h2" text-anchor="middle">ARCL Contract Layer</text>
+      <text x="146" y="54" class="p" text-anchor="middle">resource + authority contract</text>
+      <text x="146" y="82" class="s" text-anchor="middle">Contract Engine / Negotiator</text>
+      <text x="146" y="100" class="s" text-anchor="middle">Arbiter / Safety Floor</text>
+    </g>
+
+    <g transform="translate(772 340)">
+      <rect x="0" y="0" width="374" height="106" rx="12" class="tileOrange"/>
+      <text x="187" y="30" class="h2" text-anchor="middle">Tool Broker</text>
+      <text x="187" y="54" class="p" text-anchor="middle">single choke point for every tool call</text>
+      <rect x="40" y="72" width="82" height="22" rx="7" fill="#ffffff" stroke="#d95f02"/>
+      <text x="81" y="87" class="tiny" text-anchor="middle">contract</text>
+      <rect x="146" y="72" width="82" height="22" rx="7" fill="#ffffff" stroke="#d95f02"/>
+      <text x="187" y="87" class="tiny" text-anchor="middle">budget</text>
+      <rect x="252" y="72" width="82" height="22" rx="7" fill="#ffffff" stroke="#d95f02"/>
+      <text x="293" y="87" class="tiny" text-anchor="middle">safety</text>
+    </g>
+
+    <!-- Side services inside Alibaba boundary -->
+    <g transform="translate(1252 70)">
+      <rect x="0" y="0" width="384" height="134" rx="14" class="tile"/>
+      <text x="192" y="34" class="h2" text-anchor="middle">SQLite Run + Eval Store</text>
+      <text x="192" y="60" class="p" text-anchor="middle">contracts, events, evidence, tool calls</text>
+      <text x="192" y="86" class="s mono" text-anchor="middle">runs / approvals / eval_results</text>
+      <rect x="96" y="102" width="192" height="20" rx="10" fill="#eef4ff"/>
+      <text x="192" y="117" class="tiny" text-anchor="middle">repository pattern</text>
+    </g>
+
+    <g transform="translate(1252 244)">
+      <rect x="0" y="0" width="384" height="116" rx="14" class="tile"/>
+      <text x="192" y="34" class="h2" text-anchor="middle">Evidence Tools</text>
+      <text x="192" y="62" class="p" text-anchor="middle">logs / metrics / DB query</text>
+      <text x="192" y="84" class="p" text-anchor="middle">deploy diff / runbook</text>
+    </g>
+
+    <g transform="translate(1252 400)">
+      <rect x="0" y="0" width="384" height="132" rx="14" class="tileTeal"/>
+      <text x="192" y="34" class="h2" text-anchor="middle">Evaluation Harness</text>
+      <text x="192" y="60" class="p" text-anchor="middle">society vs single-agent baseline</text>
+      <rect x="34" y="82" width="94" height="32" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="81" y="103" class="tiny" text-anchor="middle">0.746 baseline</text>
+      <rect x="145" y="82" width="94" height="32" rx="8" fill="#ffffff" stroke="#008575"/>
+      <text x="192" y="103" class="tiny" text-anchor="middle">0.870 society</text>
+      <rect x="256" y="82" width="94" height="32" rx="8" fill="#ffffff" stroke="#12b76a"/>
+      <text x="303" y="103" class="tiny" text-anchor="middle">0 unsafe</text>
+    </g>
+
+    <!-- Approval gate -->
+    <g transform="translate(58 514)">
+      <rect x="0" y="0" width="1128" height="70" rx="14" class="tile"/>
+      <text x="24" y="30" class="h2">Human approval and staged rollout</text>
+      <text x="24" y="54" class="p">Judge verdict recommends action; production-changing work remains gated.</text>
+      <rect x="570" y="17" width="128" height="36" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="634" y="40" class="tiny" text-anchor="middle">Judge Verdict</text>
+      <rect x="720" y="17" width="148" height="36" rx="9" fill="#fff7ed" stroke="#d95f02"/>
+      <text x="794" y="40" class="tiny" text-anchor="middle">Human Approval</text>
+      <rect x="890" y="17" width="126" height="36" rx="9" fill="#ecfdf3" stroke="#12b76a"/>
+      <text x="953" y="40" class="tiny" text-anchor="middle">Sandbox Passed</text>
+      <rect x="1038" y="17" width="68" height="36" rx="9" fill="#fff1f0" stroke="#d92d20"/>
+      <text x="1072" y="40" class="tiny" text-anchor="middle">Prod Gated</text>
+    </g>
+  </g>
+
+  <!-- Major flows -->
+  <path d="M 766 295 H 972 V 428" class="edge"/>
+  <text x="846" y="280" class="label mono">REST /api</text>
+  <path d="M 372 614 H 436" class="edge"/>
+  <path d="M 686 614 H 750" class="edge"/>
+  <path d="M 1020 614 C 1110 560 1200 420 1366 300" class="edgeTeal dash"/>
+  <text x="1184" y="456" class="labelTeal">Qwen model calls</text>
+
+  <path d="M 444 820 H 492" class="edgeOrange"/>
+  <text x="456" y="804" class="labelOrange">negotiate</text>
+  <path d="M 786 820 H 834" class="edgeOrange"/>
+  <text x="798" y="804" class="labelOrange">enforce</text>
+  <path d="M 1210 820 C 1260 808 1280 740 1316 710" class="edgeTeal"/>
+  <text x="1214" y="790" class="labelTeal">allowed tools</text>
+  <path d="M 1210 838 C 1280 830 1314 612 1316 568" class="edge"/>
+  <text x="1216" y="686" class="label">log attempts</text>
+  <path d="M 1210 875 H 1316" class="edge"/>
+  <text x="1216" y="862" class="label">store evals</text>
+
+  <!-- Blocked rollback callout -->
+  <g transform="translate(480 1012)">
+    <rect x="0" y="0" width="210" height="42" rx="10" class="tileRed"/>
+    <text x="105" y="27" class="h2" fill="#b42318" text-anchor="middle">Rollback Blocked</text>
+  </g>
+  <path d="M 690 1033 C 790 1034 838 958 905 884" class="edgeRed dash"/>
+  <text x="734" y="1012" class="labelRed">production authority denied</text>
+
+  <!-- Qwen reaches agent society as well as router -->
+  <path d="M 1366 300 C 1180 450 876 700 436 772" class="edgeTeal dash"/>
+  <text x="820" y="696" class="labelTeal">all agent role turns use Qwen</text>
+
+  <!-- Footer -->
+  <g transform="translate(64 1094)">
+    <rect x="0" y="0" width="1672" height="74" rx="16" fill="#101828" filter="url(#shadow)"/>
+    <text x="32" y="30" font-size="21" font-weight="820" fill="#ffffff">Core architecture invariant</text>
+    <text x="32" y="56" font-size="15" font-weight="520" fill="#e4e7ec">Agents are Qwen-backed workers, but the trusted runtime owns authority: ARCL grants scope, Tool Broker executes tools, and human approval gates production.</text>
+    <rect x="1284" y="20" width="338" height="34" rx="17" fill="#008575"/>
+    <text x="1453" y="42" class="badge" text-anchor="middle">CONTRACT FIRST - BROKER ENFORCED</text>
+  </g>
+</svg>

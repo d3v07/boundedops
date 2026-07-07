@@ -70,6 +70,32 @@ def _per_incident_list(per_incident: dict) -> list[dict]:
     ]
 
 
+def _normalise_comparison(data: dict) -> dict:
+    """Return API shape for comparison summaries from either DB or committed file."""
+    normalised = dict(data)
+    raw = normalised.get("per_incident", {})
+    if isinstance(raw, dict):
+        normalised["per_incident"] = _per_incident_list(raw)
+    return normalised
+
+
+def _load_canonical_comparison() -> dict | None:
+    if not COMPARISON_PATH.exists():
+        return None
+    return _normalise_comparison(json.loads(COMPARISON_PATH.read_text(encoding="utf-8")))
+
+
+def _is_complete_eval(comparison: dict, expected_total: int) -> bool:
+    baseline = comparison.get("baseline") or {}
+    society = comparison.get("society") or {}
+    return (
+        expected_total > 0
+        and comparison.get("total_incidents", 0) >= expected_total
+        and baseline.get("count", 0) >= expected_total
+        and society.get("count", 0) >= expected_total
+    )
+
+
 def _comparison_for(repo: EvalResultRepository, eval_id: str) -> dict:
     rows = repo.list_by_eval(eval_id)
     baseline = [r.scores_json for r in rows if r.mode == "baseline" and r.scores_json]
@@ -140,17 +166,18 @@ def run_eval_endpoint(
 @router.get("/evals/latest")
 def latest_eval(db: Session = Depends(get_db)):
     repo = EvalResultRepository(db)
+    canonical = _load_canonical_comparison()
+    expected_total = (canonical or {}).get("total_incidents", 0)
     eval_id = repo.best_eval_id()
-    if eval_id is None:
-        if COMPARISON_PATH.exists():
-            data = json.loads(COMPARISON_PATH.read_text(encoding="utf-8"))
-            raw = data.get("per_incident", {})
-            # fallback file uses dict shape — normalise to list
-            if isinstance(raw, dict):
-                data["per_incident"] = _per_incident_list(raw)
-            return data
-        return {}
-    return _comparison_for(repo, eval_id)
+    if eval_id is not None:
+        comparison = _comparison_for(repo, eval_id)
+        if _is_complete_eval(comparison, expected_total):
+            return comparison
+    if canonical is not None:
+        return canonical
+    if eval_id is not None:
+        return comparison
+    return {}
 
 
 @router.get("/evals/results/{eval_id}")
